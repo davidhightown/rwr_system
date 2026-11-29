@@ -38,23 +38,27 @@ JOINTS_TIMEOUT_S = 1.0
 GOAL_CUBE_OFFSET = (-0.08, 0.0, 0.08)
 
 
-def goal_cube_pos():
-    from cube_spin_policy import GOAL_POS
-    return tuple(float(a + b) for a, b in zip(GOAL_POS, GOAL_CUBE_OFFSET))
+def goal_cube_pos(hand="v2"):
+    from cube_spin_policy import geometry
+    return tuple(float(a + b) for a, b in zip(geometry(hand).goal_pos, GOAL_CUBE_OFFSET))
 
 
-def hand_urdf():
+def hand_urdf(hand="v2"):
+    """The URDF of --hand's model (orcahand_v2 or orcahand_baby)."""
     import xacro
     from ament_index_python.packages import get_package_share_directory
-    xacro_path = Path(get_package_share_directory("viz")) / "models/orcahand_v2/orcahand_v2.urdf.xacro"
+    from cube_spin_policy import geometry
+    model = geometry(hand).model
+    xacro_path = Path(get_package_share_directory("viz")) / f"models/{model}/{model}.urdf.xacro"
     return xacro.process_file(str(xacro_path), mappings={"hand_chirality": "right"}).toxml()
 
 
 class Twin:
     """rclpy must be initialised. joint_ids: the hand driver's joint order; start_pose_rad: shown without joint angles."""
 
-    def __init__(self, joint_ids, start_pose_rad, cube_edge, cube_pose_timeout, log_dir, panel_q=None, cube=True):
-        from cube_spin_policy import OBS_T_HAND, CubePose
+    def __init__(self, joint_ids, start_pose_rad, cube_edge, cube_pose_timeout, log_dir, panel_q=None, cube=True,
+                 hand="v2"):
+        from cube_spin_policy import CubePose, geometry
         from geometry_msgs.msg import TransformStamped
         from rclpy.executors import SingleThreadedExecutor
         from rclpy.node import Node
@@ -68,7 +72,9 @@ class Twin:
         self.start_pose = np.asarray(start_pose_rad, dtype=np.float64)
         self.cube_edge = float(cube_edge)
         self.lock = threading.Lock()
-        self.cube = CubePose(cube_pose_timeout)
+        self.hand = hand  # --hand: the model, its frames and goal
+        obs_t_hand = geometry(hand).obs_t_hand
+        self.cube = CubePose(cube_pose_timeout, hand=hand)
         self.q, self.q_time = None, 0.0
         self.goal, self.goal_error = None, None  # the goal orientation (w x y z) and rad to it (--mode goals), or None
         self.log_dir = Path(log_dir)
@@ -85,8 +91,8 @@ class Twin:
         tf = TransformStamped()
         tf.header.stamp = self.node.get_clock().now().to_msg()
         tf.header.frame_id, tf.child_frame_id = FRAME, "hand_root"
-        tf.transform.translation.x, tf.transform.translation.y, tf.transform.translation.z = OBS_T_HAND[:3, 3].tolist()
-        x, y, z, w = Rotation.from_matrix(OBS_T_HAND[:3, :3]).as_quat()
+        tf.transform.translation.x, tf.transform.translation.y, tf.transform.translation.z = obs_t_hand[:3, 3].tolist()
+        x, y, z, w = Rotation.from_matrix(obs_t_hand[:3, :3]).as_quat()
         tf.transform.rotation.x, tf.transform.rotation.y, tf.transform.rotation.z, tf.transform.rotation.w = x, y, z, w
         self.static_tf = StaticTransformBroadcaster(self.node)
         self.static_tf.sendTransform(tf)
@@ -100,7 +106,7 @@ class Twin:
         """Start robot_state_publisher and RViz (rviz=False: not RViz); their output goes to twin.log in log_dir."""
         self.log_dir.mkdir(parents=True, exist_ok=True)
         params = self.log_dir / "twin_params.yaml"
-        params.write_text(yaml.safe_dump({"/**": {"ros__parameters": {"robot_description": hand_urdf()}}}))
+        params.write_text(yaml.safe_dump({"/**": {"ros__parameters": {"robot_description": hand_urdf(self.hand)}}}))
         log = open(self.log_dir / "twin.log", "a")
         for cmd in (
             ["ros2", "run", "robot_state_publisher", "robot_state_publisher", "--ros-args",
@@ -191,7 +197,8 @@ class Twin:
         return lines
 
     def _markers(self, pos, quat, tracked, lines, goal=None):
-        from cube_spin_policy import GOAL_POS
+        from cube_spin_policy import geometry
+        goal_pos = geometry(self.hand).goal_pos
         M = self._Marker
         stamp = self.node.get_clock().now().to_msg()
 
@@ -204,7 +211,7 @@ class Twin:
             m.color.r, m.color.g, m.color.b, m.color.a = (float(v) for v in rgba)
             return m
 
-        markers = [marker("goal", M.SPHERE, GOAL_POS, [0.008] * 3, (0.2, 0.9, 0.3, 0.8))]
+        markers = [marker("goal", M.SPHERE, goal_pos, [0.008] * 3, (0.2, 0.9, 0.3, 0.8))]
         if pos is None:
             markers.append(M(ns="cube", id=0, action=M.DELETE))
         else:
@@ -219,16 +226,16 @@ class Twin:
             markers += [M(ns="goal_cube", id=0, action=M.DELETE), M(ns="goal_label", id=0, action=M.DELETE)]
         else:
             s = self.cube_edge / CUBE_MESH_EDGE
-            target = marker("goal_cube", M.MESH_RESOURCE, goal_cube_pos(), [s] * 3, (0, 0, 0, 0))
+            target = marker("goal_cube", M.MESH_RESOURCE, goal_cube_pos(self.hand), [s] * 3, (0, 0, 0, 0))
             w, x, y, z = (float(v) for v in goal)
             target.pose.orientation.x, target.pose.orientation.y = x, y
             target.pose.orientation.z, target.pose.orientation.w = z, w
             target.mesh_resource, target.mesh_use_embedded_materials = CUBE_MESH, True
-            label = marker("goal_label", M.TEXT_VIEW_FACING, np.add(goal_cube_pos(), (0.0, 0.0, 0.05)), (0, 0, 0.01),
+            label = marker("goal_label", M.TEXT_VIEW_FACING, np.add(goal_cube_pos(self.hand), (0.0, 0.0, 0.05)), (0, 0, 0.01),
                            (0.3, 1.0, 0.4, 1))
             label.text = "goal"
             markers += [target, label]
-        text = marker("status", M.TEXT_VIEW_FACING, np.add(GOAL_POS, (0.0, 0.0, 0.09)), (0, 0, 0.01), (1, 1, 1, 1))
+        text = marker("status", M.TEXT_VIEW_FACING, np.add(goal_pos, (0.0, 0.0, 0.09)), (0, 0, 0.01), (1, 1, 1, 1))
         text.text = "\n".join(lines)
         markers.append(text)
         return self._MarkerArray(markers=markers)

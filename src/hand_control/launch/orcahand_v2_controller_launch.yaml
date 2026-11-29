@@ -64,10 +64,10 @@ launch:
   # -------- Constants / derived values --------
   - let:
       name: "urdf_xacro_file"
-      value: "$(find-pkg-share viz)/models/orcahand_v2/orcahand_v2.urdf.xacro"
+      value: "$(find-pkg-share viz)/models/orcahand_$(var hand)/orcahand_$(var hand).urdf.xacro"
   - let:
       name: "hand_scheme_file"
-      value: "$(find-pkg-share viz)/models/orcahand_v2/scheme_orcahand_v2.yaml"
+      value: "$(find-pkg-share viz)/models/orcahand_$(var hand)/scheme_orcahand_$(var hand).yaml"
   - let:
       name: "rviz_config"
       value: "$(find-pkg-share viz)/config/rviz/orcahand_v2_$(var hand_chirality)_minimal.rviz"

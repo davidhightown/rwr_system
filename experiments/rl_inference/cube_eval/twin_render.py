@@ -48,7 +48,7 @@ def quiet():
             os.close(fd)
 
 
-def hand_urdf_for_pybullet(share, folder):
+def hand_urdf_for_pybullet(share, folder, hand="v2"):
     """The URDF with each mesh as a file of its own in folder: pybullet does not load one mesh file for two links,
     nor a URDF in one long line."""
     from xml.dom import minidom
@@ -62,8 +62,8 @@ def hand_urdf_for_pybullet(share, folder):
         shutil.copy(Path(share) / match.group(1), target)
         return str(target)
 
-    path = Path(folder) / "orcahand_v2.urdf"
-    path.write_text(minidom.parseString(re.sub(r"package://viz/([^\"']+)", copy, hand_urdf())).toprettyxml())
+    path = Path(folder) / "hand.urdf"
+    path.write_text(minidom.parseString(re.sub(r"package://viz/([^\"']+)", copy, hand_urdf(hand))).toprettyxml())
     return path
 
 
@@ -78,18 +78,19 @@ def cube_mesh(dae_path):
             pick("normals-array").reshape(-1, 3))
 
 
-def run(state_q, image_q, stop, joint_ids, cube_edge, title=TITLE):
+def run(state_q, image_q, stop, joint_ids, cube_edge, title=TITLE, hand="v2"):
     signal.signal(signal.SIGINT, signal.SIG_IGN)  # the main process stops this one
     try:
-        _run(state_q, image_q, stop, list(joint_ids), float(cube_edge), str(title))
+        _run(state_q, image_q, stop, list(joint_ids), float(cube_edge), str(title), str(hand))
     except Exception:
         print("The digital twin in the video stopped:")
         traceback.print_exc()
 
 
-def _run(state_q, image_q, stop, joint_ids, cube_edge, title=TITLE):
+def _run(state_q, image_q, stop, joint_ids, cube_edge, title=TITLE, hand_name="v2"):
     from ament_index_python.packages import get_package_share_directory
-    from cube_spin_policy import GOAL_POS, OBS_T_HAND
+    from cube_spin_policy import geometry
+    goal_pos, obs_t_hand = geometry(hand_name).goal_pos, geometry(hand_name).obs_t_hand
     from .hud import GREEN, RED, WHITE, text
     from .twin import goal_cube_pos
 
@@ -97,9 +98,9 @@ def _run(state_q, image_q, stop, joint_ids, cube_edge, title=TITLE):
     with tempfile.TemporaryDirectory() as folder, quiet():
         import pybullet as p
         p.connect(p.DIRECT)
-        hand = p.loadURDF(str(hand_urdf_for_pybullet(share, folder)), useFixedBase=True)
-        x, y, z, w = Rotation.from_matrix(OBS_T_HAND[:3, :3]).as_quat()
-        p.resetBasePositionAndOrientation(hand, OBS_T_HAND[:3, 3].tolist(), [x, y, z, w])
+        hand = p.loadURDF(str(hand_urdf_for_pybullet(share, folder, hand_name)), useFixedBase=True)
+        x, y, z, w = Rotation.from_matrix(obs_t_hand[:3, :3]).as_quat()
+        p.resetBasePositionAndOrientation(hand, obs_t_hand[:3, 3].tolist(), [x, y, z, w])
         index = {p.getJointInfo(hand, i)[1].decode(): i for i in range(p.getNumJoints(hand))}
         joints = [(index[name], k) for k, name in enumerate(joint_ids) if name in index]
         for link in range(-1, p.getNumJoints(hand)):
@@ -117,14 +118,14 @@ def _run(state_q, image_q, stop, joint_ids, cube_edge, title=TITLE):
             p.GEOM_BOX, halfExtents=[cube_edge / 2] * 3, rgbaColor=[1.0, 0.25, 0.25, 1.0]), basePosition=[0, 0, -10])
         p.createMultiBody(baseVisualShapeIndex=p.createVisualShape(p.GEOM_SPHERE, radius=0.004,
                                                                    rgbaColor=[0.2, 0.9, 0.3, 1.0]),
-                          basePosition=list(GOAL_POS))
+                          basePosition=list(goal_pos))
 
     width, height = PANEL_SIZE
     view = p.computeViewMatrix(EYE, TARGET, [0, 0, 1])
     projection = p.computeProjectionMatrixFOV(FOV_DEG, width / height, 0.01, 2.0)
     # the pixel of the goal cube's label ("goal", above it)
     clip = (np.array(projection).reshape(4, 4).T @ np.array(view).reshape(4, 4).T
-            @ np.array([*np.add(goal_cube_pos(), (0.0, 0.0, cube_edge)), 1.0]))
+            @ np.array([*np.add(goal_cube_pos(hand_name), (0.0, 0.0, cube_edge)), 1.0]))
     goal_label = (int((clip[0] / clip[3] + 1) / 2 * width) - 14, int((1 - clip[1] / clip[3]) / 2 * height))
     state, shown = None, None
     while not stop.is_set():
@@ -143,7 +144,7 @@ def _run(state_q, image_q, stop, joint_ids, cube_edge, title=TITLE):
                 p.resetBasePositionAndOrientation(goal_cube, [0, 0, -10], [0, 0, 0, 1])
             else:
                 w_, x_, y_, z_ = goal
-                p.resetBasePositionAndOrientation(goal_cube, list(goal_cube_pos()), [x_, y_, z_, w_])
+                p.resetBasePositionAndOrientation(goal_cube, list(goal_cube_pos(hand_name)), [x_, y_, z_, w_])
             for body, visible in ((cube, pos is not None and tracked), (lost, pos is not None and not tracked)):
                 if visible:
                     w_, x_, y_, z_ = quat

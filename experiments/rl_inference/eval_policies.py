@@ -119,6 +119,7 @@ import hands  # noqa: E402
 # The hand (--hand): its config.yaml in the source tree and the hand controller's hand_cfg_name
 HAND_CONFIG = hands.config_path(hands.DEFAULT_HAND)
 HAND_CFG_NAME = hands.cfg_name(hands.DEFAULT_HAND)
+HAND = hands.DEFAULT_HAND  # --hand: also the policies' training hand (cube_spin_policy.HANDS)
 HAND_NODE = REPO / "src/hand_control/hand_control_node.py"
 MOCK_HAND_NODE = HERE / "cube_eval/mock_hand_node.py"
 WANDB_RESULTS = HERE / "cube_eval/wandb_results.py"
@@ -166,7 +167,7 @@ class HandLink:
         self.last_command = None
         self.clock = None       # callable: the run's policy time, for the joint log
         self.joint_log = []     # (policy time, command, measured, current) while the policy runs
-        self.cube = CubePose(cube_pose_timeout)  # the cube pose for policies of the extero task
+        self.cube = CubePose(cube_pose_timeout, hand=HAND)  # the cube pose for policies of the extero task
         self.cube_log = []      # (policy time, cube pose observation) while such a policy runs
         self.goal_log = []      # policy time of every goal orientation reached (--mode goals)
         self.policy_hz = float(policy_hz)  # the policy loop's rate (--policy-hz; the policies were trained at 20 Hz)
@@ -411,10 +412,11 @@ class Evaluation:
             ctx = multiprocessing.get_context("spawn")
             state_q, self.twin_render_stop = ctx.Queue(maxsize=1), ctx.Event()
             self.twin_render_process = ctx.Process(target=twin_render.run, daemon=True, args=(
-                state_q, self.twin_image_q, self.twin_render_stop, self.joint_ids, self.args.cube_edge))
+                state_q, self.twin_image_q, self.twin_render_stop, self.joint_ids, self.args.cube_edge),
+                kwargs={"hand": HAND})
             self.twin_render_process.start()
         self.twin = Twin(self.joint_ids, np.deg2rad(self.start_pose), self.args.cube_edge, self.args.cube_pose_timeout,
-                         self.out / "node_logs", panel_q=state_q, cube=getattr(self.args, "camera", True))
+                         self.out / "node_logs", panel_q=state_q, cube=getattr(self.args, "camera", True), hand=HAND)
         self.twin.start(rviz=self.args.rviz)
         print("Starting the digital twin (" + ", ".join(w for w, on in (("RViz", self.args.rviz),
                                                                          ("in the video", state_q is not None)) if on)
@@ -594,7 +596,7 @@ class Evaluation:
         if self.hand_T_camera is None or self.pose_age() > 0.5 or now - self.last_cube_print < 1.0:
             return
         self.last_cube_print = now
-        cube = CubePose()
+        cube = CubePose(hand=HAND)
         cube.update(self.pose[0], self.hand_T_camera @ transform(self.pose[1], self.pose[2]))
         print(f"  cube in the frame of the simulation: pos {np.round(cube.pos, 3)} m, quat (w, x, y, z) "
               f"{np.round(cube.quat, 2)}")
@@ -665,7 +667,7 @@ class Evaluation:
                                     .get("goal_mode") or "uniform")
         policy = CubeSpinPolicy(policy_path, self.joint_ids, goal_ang_vel=speed, use_cube_pose=None,
                                 action_alpha=step_alpha(a), axis=a.axis, goal_tolerance=a.goal_tolerance,
-                                goal_mode=goal_mode, goal_turns=parse_goal_turns(a.goal_turns))
+                                goal_mode=goal_mode, goal_turns=parse_goal_turns(a.goal_turns), hand=HAND)
         if a.policy_hz != POLICY_HZ:
             print(f"Policy loop at {a.policy_hz:g} Hz (trained at {POLICY_HZ:g} Hz); action alpha {step_alpha(a):.3f} per "
                   "step" + (" (as given: --plain-alpha)" if a.plain_alpha else
@@ -1113,13 +1115,14 @@ def transform(position, rotation):
 def camera_in_hand(args):
     """hand_T_camera (4x4) for policies with the cube pose, or None without --calibration. With --mock: a camera that
     looks down at the palm and sees the drawn cube resting where the task commands it, (0, 0, -0.05)."""
-    from cube_spin_policy import OBS_T_HAND, hand_T_camera
+    from cube_spin_policy import geometry, hand_T_camera
+    obs_t_hand, goal = geometry(HAND).obs_t_hand, np.array(geometry(HAND).goal_pos)
     if args.calibration is not None:
         return hand_T_camera(np.load(args.calibration), args.hand_to_tag)
     if args.mock:
         obs_T_camera = np.diag([1.0, -1.0, -1.0, 1.0])
-        obs_T_camera[:3, 3] = np.array([0.0, 0.0, -0.05]) - obs_T_camera[:3, :3] @ vision.MockCamera.HOME
-        return np.linalg.inv(OBS_T_HAND) @ obs_T_camera
+        obs_T_camera[:3, 3] = goal - obs_T_camera[:3, :3] @ vision.MockCamera.HOME
+        return np.linalg.inv(obs_t_hand) @ obs_T_camera
     return None
 
 
@@ -1213,7 +1216,7 @@ def parse_args(argv=None):
     p.add_argument("--home-radius", type=float, default=0.04, help="After a drop the cube must lie this close to "
                    "where it rested before (m); space overrides.")
     p.add_argument("--max-drops", type=int, default=2, help="End the run after more drops than this.")
-    p.add_argument("--cube-edge", type=float, default=0.045, help="Edge length of the cube (m).")
+    p.add_argument("--cube-edge", type=float, help="Edge length of the cube (m); default: --hand's (0.045 for v2).")
     p.add_argument("--exposure-us", type=int, default=5000, help="Camera exposure time; 0 = automatic (blurs a "
                    "turning cube).")
     p.add_argument("--iso", type=int, default=400, help="Camera sensitivity with a fixed exposure (100-1600).")
@@ -1293,6 +1296,9 @@ def parse_args(argv=None):
         args.goal_timeout = 80.0
     if args.duration is None:
         args.duration = 120.0 if args.mode == "goals" else 60.0
+    if args.cube_edge is None:  # --hand's task cube
+        from cube_spin_policy import geometry
+        args.cube_edge = geometry(args.hand).cube_edge
     return args
 
 
@@ -1444,8 +1450,8 @@ def untested_policies(args, known):
 
 def main(argv=None):
     args = parse_args(argv)
-    global HAND_CONFIG, HAND_CFG_NAME
-    HAND_CONFIG, HAND_CFG_NAME = hands.config_path(args.hand), hands.cfg_name(args.hand)
+    global HAND_CONFIG, HAND_CFG_NAME, HAND
+    HAND_CONFIG, HAND_CFG_NAME, HAND = hands.config_path(args.hand), hands.cfg_name(args.hand), args.hand
     if args.upload:
         try:
             wandb_results.upload_runs(args.upload, video=args.wandb_video, entity=args.wandb_entity,

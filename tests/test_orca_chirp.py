@@ -311,8 +311,9 @@ def test_installed_orca_core_mock_hand_api(tmp_path):
     assert len(list(run_dir.glob("chirp_*.csv"))) == 2
     assert len(list(run_dir.glob("fast_*.csv"))) == 2
     metadata = json.loads((run_dir / "metadata.json").read_text())
-    assert metadata["servo_profile"]["servo_acceleration_raw"] == 150
-    assert all(m["acceleration_raw"] == 150 for m in metadata["servo_profile"]["motors"].values())
+    configured = chirp.servo_profile.acceleration_raw(yaml.safe_load(config_path.read_text()))  # the config's ramp
+    assert metadata["servo_profile"]["servo_acceleration_raw"] == configured
+    assert all(m["acceleration_raw"] == configured for m in metadata["servo_profile"]["motors"].values())
     assert len(csv_rows(run_dir)) == 4
     assert all(np.isfinite(float(row["measured_position"])) for row in csv_rows(run_dir))
     assert not hands[0].is_connected()

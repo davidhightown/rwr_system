@@ -1,0 +1,85 @@
+# Right-hand retargeter scheme for orcahand_baby.
+# Joint names match the URDF rendered from orcahand_baby.urdf.xacro and the
+# joint_ids of orca_core. Joint limits below mirror the hardware ROM (in degrees)
+# from src/hand_control/orca/configs/orcahand_baby/right/config.yaml.
+
+gc_tendons:
+  'wrist': {}
+  'thumb_cmc': {}
+  'thumb_abd': {}
+  'thumb_mcp': {}
+  'thumb_dip': {}
+  'index_abd': {}
+  'index_mcp': {}
+  'index_pip': {}
+  'middle_abd': {}
+  'middle_mcp': {}
+  'middle_pip': {}
+  'ring_abd': {}
+  'ring_mcp': {}
+  'ring_pip': {}
+  'pinky_abd': {}
+  'pinky_mcp': {}
+  'pinky_pip': {}
+
+
+finger_to_tip:
+  thumb: thumb_fingertip
+  index: index_fingertip
+  middle: middle_fingertip
+  ring: ring_fingertip
+  pinky: pinky_fingertip
+
+finger_to_base:
+  thumb: thumb_tp
+  index: index_ap
+  middle: middle_ap
+  ring: ring_ap
+  pinky: pinky_ap
+
+forearm_and_wrist:
+  forearm: wrist_adapter
+  wrist: palm
+
+wrist_name: wrist_adapter
+anchor_name: palm # all transformations are relative to the anchor frame
+
+gc_limits_lower : [
+  -57.44,  # wrist
+  -46.29,  # thumb_cmc
+  -20.12,  # thumb_abd
+  -28.44,  # thumb_mcp
+  -16.5,  # thumb_dip
+  -27.69,  # index_abd
+  -28.44,  # index_mcp
+  -16.5,  # index_pip
+  -27.44,  # middle_abd
+  -28.31,  # middle_mcp
+  -16.5,  # middle_pip
+  -28.12,  # ring_abd
+  -28.31,  # ring_mcp
+  -16.5,  # ring_pip
+  -28.12,  # pinky_abd
+  -30.44,  # pinky_mcp
+  -16.81,  # pinky_pip
+]
+
+gc_limits_upper : [
+  34.62,  # wrist
+  33.34,  # thumb_cmc
+  56.62,  # thumb_abd
+  104.0,  # thumb_mcp
+  105.69,  # thumb_dip
+  28.12,  # index_abd
+  104.0,  # index_mcp
+  101.19,  # index_pip
+  28.75,  # middle_abd
+  103.69,  # middle_mcp
+  101.19,  # middle_pip
+  26.0,  # ring_abd
+  103.69,  # ring_mcp
+  101.19,  # ring_pip
+  28.12,  # pinky_abd
+  101.81,  # pinky_mcp
+  98.31,  # pinky_pip
+]

@@ -8,9 +8,10 @@ of the moves, MOVE 1 unless that one was blocked, and you answer with a single k
 without torque.
 
 Your answers are saved to ~/orca_motor_check/<hand>_<time>.yaml. At the end, the script lists every motor
-that moved a wrong joint and the sign fixes for joint_to_motor_map in config.yaml. Directions (ORCA
-convention, positive joint angle): bending joints bend, sideways joints move towards the pinky side. The
-thumb base, thumb sideways and the wrist are only recorded, since their positive direction is not checked.
+that moved a wrong joint and the sign fixes for joint_to_motor_map in config.yaml. Positive joint angles follow
+ORCA's convention, as in the ORCA v2 URDF the simulation uses: bending joints bend, sideways joints move towards
+the THUMB side, the thumb base swings across the palm towards the fingers, thumb sideways moves away from the
+palm, the wrist tilts towards the palm.
 
 Stop the hand controller node first: both need the hand's serial port.
 
@@ -40,14 +41,15 @@ PART_NAMES = {"abd": "sideways", "mcp": "knuckle (base joint)", "pip": "middle j
               "cmc": "base"}
 # The two answers per joint: (text for key 1, text for key 2, joint direction of answer 1: +1 positive, None unknown)
 BEND = ("bent / closed", "straightened / opened", 1)
-SIDEWAYS = {  # named by the neighbouring finger; positive = towards the pinky side of the hand
-    "index": ("towards the MIDDLE finger", "away from the middle finger, towards the thumb", 1),
-    "middle": ("towards the RING finger", "towards the INDEX finger", 1),
-    "ring": ("towards the PINKY", "towards the MIDDLE finger", 1),
-    "pinky": ("away from the ring finger (outwards)", "towards the RING finger", 1),
+SIDEWAYS = {  # named by the neighbouring finger; positive = towards the thumb side of the hand (ORCA URDF)
+    "index": ("towards the MIDDLE finger", "away from the middle finger, towards the thumb", -1),
+    "middle": ("towards the RING finger", "towards the INDEX finger", -1),
+    "ring": ("towards the PINKY", "towards the MIDDLE finger", -1),
+    "pinky": ("away from the ring finger (outwards)", "towards the RING finger", -1),
 }
-THUMB_BASE = ("towards the palm / the index finger", "away from the palm", None)
-WRIST = ("tilted towards the palm", "tilted towards the back of the hand", None)
+THUMB_CMC = ("across the palm, towards the fingers", "back, away from the fingers", 1)
+THUMB_ABD = ("towards the palm", "away from the palm", -1)
+WRIST = ("tilted towards the palm", "tilted towards the back of the hand", 1)
 OTHER = [("n", "nothing moved / not sure"), ("w", "a DIFFERENT joint moved"), ("r", "show both moves again"),
          ("s", "skip this motor"), ("q", "quit (the answers so far are saved)")]
 BLOCKED_FRACTION = 0.4  # a move that gets less than this share of --amplitude counts as blocked
@@ -70,8 +72,10 @@ def answers_for(joint):
     finger, part = joint.split("_")[0], joint.split("_")[-1]
     if joint == "wrist":
         return WRIST
-    if finger == "thumb" and part in ("abd", "cmc"):
-        return THUMB_BASE
+    if joint == "thumb_cmc":
+        return THUMB_CMC
+    if joint == "thumb_abd":
+        return THUMB_ABD
     if part == "abd":
         return SIDEWAYS[finger]
     return BEND
@@ -205,7 +209,7 @@ def main():
     if not ok:
         sys.exit(1)
     out_dir = Path.home() / "orca_motor_check"
-    out_dir.mkdir(exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"{args.hand}_{datetime.now():%Y%m%d_%H%M%S}.yaml"
     results = {"hand": args.hand, "config": str(config_path), "amplitude_deg": args.amplitude,
                "current_ma": current, "motors": {}}

@@ -67,6 +67,7 @@ import hands  # noqa: E402
 # The hand (--hand): its config.yaml in the source tree and the hand controller's hand_cfg_name
 HAND_CONFIG = hands.config_path(hands.DEFAULT_HAND)
 HAND_CFG_NAME = hands.cfg_name(hands.DEFAULT_HAND)
+HAND = hands.DEFAULT_HAND  # --hand: also the policies' training hand (cube_spin_policy.HANDS)
 HAND_NODE = REPO / "src/hand_control/hand_control_node.py"
 MOCK_HAND_NODE = HERE / "cube_eval/mock_hand_node.py"
 MODE_LABELS = dict(proprio="PROPRIOCEPTIVE", extero="EXTEROCEPTIVE (camera)", axes="OPTIONAL - ALL AXES",
@@ -162,7 +163,11 @@ def settings(plan, cli):
     a.temp_limit, a.temp_margin = float(c.get("temp_limit_c", 65.0)), float(c.get("temp_margin_c", 2.0))
     a.start_temp, a.countdown_s = float(c.get("start_temp_c", 38.0)), float(c.get("countdown_s", 3))
     a.start_wrist_deg = c.get("start_wrist_deg")
-    a.cube_edge = float(c.get("cube_edge", 0.045))
+    if cli.hand == "v2":
+        a.cube_edge = float(c.get("cube_edge", 0.045))
+    else:  # the yaml's cube_edge is the full-size hand's; cube_edge_<hand> (e.g. cube_edge_baby) overrides the default
+        from cube_spin_policy import geometry
+        a.cube_edge = float(c.get(f"cube_edge_{cli.hand}", geometry(cli.hand).cube_edge))
     a.action_alpha = float(s.get("action_alpha", 0.2))
     a.servo_acc = None if s.get("servo_acc") is None else int(s["servo_acc"])
     current = s.get("max_current", c.get("max_current"))
@@ -312,13 +317,14 @@ def transform(position, rotation):
 def camera_in_hand(a):
     """hand_T_camera (4x4), or None (no calibration). --mock: a camera that looks down at the palm and sees the drawn
     cube resting where the task commands it, (0, 0, -0.05)."""
-    from cube_spin_policy import OBS_T_HAND, hand_T_camera
+    from cube_spin_policy import geometry, hand_T_camera
+    obs_t_hand, goal = geometry(HAND).obs_t_hand, np.array(geometry(HAND).goal_pos)
     if a.calibration is not None:
         return hand_T_camera(np.load(a.calibration), a.hand_to_tag)
     if a.mock and a.kind != "proprio":
         obs_T_camera = np.diag([1.0, -1.0, -1.0, 1.0])
-        obs_T_camera[:3, 3] = np.array([0.0, 0.0, -0.05]) - obs_T_camera[:3, :3] @ vision.MockCamera.HOME
-        return np.linalg.inv(OBS_T_HAND) @ obs_T_camera
+        obs_T_camera[:3, 3] = goal - obs_T_camera[:3, :3] @ vision.MockCamera.HOME
+        return np.linalg.inv(obs_t_hand) @ obs_T_camera
     return None
 
 
@@ -349,7 +355,7 @@ class Hand:
         self.stalls = []           # (policy time, interval (ms), age of the joint positions (ms)) of late steps
         self.goal_log = []         # policy time of every goal orientation reached (optional/goals)
         self.skipped = 0           # steps without a finite joint state (nothing sent)
-        self.cube = CubePose(cube_pose_timeout)
+        self.cube = CubePose(cube_pose_timeout, hand=HAND)
         self.step_times = deque(maxlen=2 * int(POLICY_HZ))
         self.infer_ms = deque(maxlen=2 * int(POLICY_HZ))
         self.torque_on = None
@@ -894,7 +900,8 @@ class Demo:
         ctx = multiprocessing.get_context("spawn")
         self.twin_state_q, self.twin_stop = ctx.Queue(maxsize=1), ctx.Event()
         self.twin_process = ctx.Process(target=twin_render.run, daemon=True, args=(
-            self.twin_state_q, self.twin_image_q, self.twin_stop, self.joint_ids, self.args.cube_edge, TWIN_TITLE))
+            self.twin_state_q, self.twin_image_q, self.twin_stop, self.joint_ids, self.args.cube_edge, TWIN_TITLE),
+            kwargs={"hand": HAND})
         self.twin_process.start()
 
     def start_hand(self):
@@ -1239,7 +1246,8 @@ class Demo:
             goals = dict(goal_mode=mode or "uniform")
             log(f"  goals: {goals['goal_mode']}, the hand holds still {a.goal_hold_s:g} s at every goal reached")
         policy = CubeSpinPolicy(a.policy, self.joint_ids, goal_ang_vel=speed, use_cube_pose=None,
-                                action_alpha=a.action_alpha, axis=axis, goal_tolerance=a.goal_tolerance, **goals)
+                                action_alpha=a.action_alpha, axis=axis, goal_tolerance=a.goal_tolerance, hand=HAND,
+                                **goals)
         if policy.goals is not None:
             policy.goals.hold = a.goal_hold_s > 0  # a reached goal stays until the hand has held still
         t_warm = time.perf_counter()
@@ -1453,8 +1461,8 @@ def main(argv=None):
     p.add_argument("--progress-every", type=float, default=PROGRESS_EVERY_S, metavar="S", help="A progress line in "
                    "the terminal every S seconds of a run (default %(default)g; 0: none).")
     cli = p.parse_args(argv)
-    global HAND_CONFIG, HAND_CFG_NAME
-    HAND_CONFIG, HAND_CFG_NAME = hands.config_path(cli.hand), hands.cfg_name(cli.hand)
+    global HAND_CONFIG, HAND_CFG_NAME, HAND
+    HAND_CONFIG, HAND_CFG_NAME, HAND = hands.config_path(cli.hand), hands.cfg_name(cli.hand), cli.hand
     plan = load_plan(cli.config, cli.mode, cli.task)
     a = settings(plan, cli)
     label = MODE_LABELS[a.kind] + (" + camera" if a.kind == "proprio" and a.camera else "")

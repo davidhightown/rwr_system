@@ -23,21 +23,22 @@ index, middle, ring, pinky; AP = abduction (sideways), PP = proximal phalanx (kn
 | 3 | I-PP | `index_mcp` | -3 |
 | 4 | T-AP | `thumb_abd` | 4 |
 | 5 | T-DP | `thumb_dip` | 5 |
-| 6 | M-AP | `middle_abd` | -6 |
-| 7 | R-AP | `ring_abd` | 7 |
+| 6 | M-AP | `middle_abd` | 6 |
+| 7 | R-AP | `ring_abd` | -7 |
 | 8 | R-DP | `ring_pip` | 8 |
 | 9 | R-PP | `ring_mcp` | -9 |
 | 10 | P-PP | `pinky_mcp` | 10 |
 | 11 | P-DP | `pinky_pip` | -11 |
-| 12 | P-AP | `pinky_abd` | -12 |
+| 12 | P-AP | `pinky_abd` | 12 |
 | 13 | M-PP | `middle_mcp` | -13 |
 | 14 | M-DP | `middle_pip` | -14 |
-| 15 | I-AP | `index_abd` | 15 |
+| 15 | I-AP | `index_abd` | -15 |
 | 16 | T-PP | `thumb_mcp` | -16 |
-| 17 | T-TP | `thumb_cmc` | 17 |
+| 17 | T-TP | `thumb_cmc` | -17 |
 
-The sign of a map entry is the joint's direction for positive motor rotation. It was found on the hand with
-`motor_check.py` and in calibration (23 and 27 Nov 2026), not from the table; `config.yaml` is the reference and
-notes which signs are still unconfirmed. Rule of thumb from the spools: a bending joint whose flex tendon is on the
-top spool has a negative sign; exception: `thumb_dip`. If the routing changes, update `tendon_mapping.csv`, then
+The sign of a map entry is the joint's direction for positive motor rotation, in ORCA's convention (the ORCA v2
+URDF): bending positive, sideways towards the thumb positive, thumb base across the palm positive. It was found on
+the hand with `motor_check.py` and in calibration (23-27 Nov 2026), not from the table; `config.yaml` is the
+reference. Rule of thumb from the spools: a bending joint whose flex tendon is on the top spool has a negative sign
+(exception: `thumb_dip`); a sideways joint with its L tendon on the top spool has a negative sign. If the routing changes, update `tendon_mapping.csv`, then
 check the signs again with `motor_check.py --hand baby`.

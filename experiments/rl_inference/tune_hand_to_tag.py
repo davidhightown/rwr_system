@@ -282,7 +282,7 @@ def main():
     p.add_argument("--start", type=float, nargs=6, metavar=("X", "Y", "Z", "ROLL", "PITCH", "YAW"),
                    help="Start values (m, deg). Default: hand_to_tag of the .yaml next to the calibration.")
     p.add_argument("--tag-size", type=float, default=0.08, help="Black square of the tag (m), for RViz only.")
-    p.add_argument("--cube-edge", type=float, default=0.045)
+    p.add_argument("--cube-edge", type=float, help="Edge of the cube (m); default: --hand's (0.045 for v2).")
     p.add_argument("--camera-id", default="")
     p.add_argument("--exposure-us", type=int, default=5000)
     p.add_argument("--iso", type=int, default=400)
@@ -291,8 +291,12 @@ def main():
     p.add_argument("--no-hand", action="store_true", help="Do not start the hand controller.")
     p.add_argument("--start-wrist-deg", type=float, help="Wrist angle of the start pose; default: as eval_policies.py.")
     args = p.parse_args()
-    global HAND_CONFIG, HAND_CFG_NAME
+    global HAND_CONFIG, HAND_CFG_NAME, GOAL_POS, OBS_T_HAND
     HAND_CONFIG, HAND_CFG_NAME = hands.config_path(args.hand), hands.cfg_name(args.hand)
+    from cube_spin_policy import geometry
+    GOAL_POS, OBS_T_HAND = geometry(args.hand).goal_pos, geometry(args.hand).obs_t_hand  # the simulation frame of --hand
+    if args.cube_edge is None:
+        args.cube_edge = geometry(args.hand).cube_edge
     args.calibration = args.calibration.expanduser()
     cam_T_tag = np.load(args.calibration)
     yaml_path = args.calibration.with_suffix(".yaml")
@@ -313,7 +317,7 @@ def main():
         print("Starting the camera and the cube detector ...")
         detection = Detection(args)
         rclpy.init(signal_handler_options=SignalHandlerOptions.NO)
-        twin = Twin(joint_ids, start_pose, args.cube_edge, CUBE_POSE_TIMEOUT_S, LOG_DIR)
+        twin = Twin(joint_ids, start_pose, args.cube_edge, CUBE_POSE_TIMEOUT_S, LOG_DIR, hand=args.hand)
         tags = TagMarkers(twin.node, args.tag_size)
         twin.start()
         if not args.no_hand:

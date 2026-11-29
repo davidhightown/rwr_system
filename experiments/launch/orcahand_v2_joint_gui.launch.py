@@ -11,9 +11,10 @@ Also works as a minimal example of a full controller of the Orca hand.
 """
 def generate_launch_description():
   hand_chirality = LaunchConfiguration('hand_chirality')
+  hand = LaunchConfiguration('hand')  # v2 or baby
   scheme_path = PathJoinSubstitution([
-      FindPackageShare('viz'), 'models', 'orcahand_v2',
-      'scheme_orcahand_v2.yaml',
+      FindPackageShare('viz'), 'models', ['orcahand_', hand],
+      ['scheme_orcahand_', hand, '.yaml'],
   ])
   is_left = PythonExpression(["'", hand_chirality, "' == 'left'"])
 
@@ -22,6 +23,16 @@ def generate_launch_description():
         'hand_chirality',
         default_value='right',
         description='Chirality of the hand to be controlled',
+      ),
+      DeclareLaunchArgument(
+        'hand',
+        default_value='v2',
+        description='Which ORCA hand: v2 (full size) or baby (scaled down)',
+      ),
+      DeclareLaunchArgument(
+        'hand_controller',
+        default_value='true',
+        description='false: only RViz and the sliders, without the hand (no hardware needed)',
       ),
       Node(
         package='joint_state_publisher_gui',
@@ -65,6 +76,8 @@ def generate_launch_description():
         launch_arguments={
           'launch_rviz': 'true',
           'hand_chirality': hand_chirality,
+          'hand': hand,
+          'launch_hand_controller': LaunchConfiguration('hand_controller'),
           'calibrate': 'false',
           'compliant_test_mode': 'false',
           # special case: we publish /joint_states from the joint_state_publisher_gui and convert it to /policy_output in this launch file

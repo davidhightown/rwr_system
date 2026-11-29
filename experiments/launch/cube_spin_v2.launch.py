@@ -97,6 +97,12 @@ def generate_launch_description():
                     'the real hand. Do not use together with a running hand controller.'
     )
 
+    cube_edge_arg = DeclareLaunchArgument(
+        'cube_edge',
+        default_value='',
+        description="Edge of the cube (m); empty: the hand's task cube (0.045 for v2)"
+    )
+
     hand_arg = DeclareLaunchArgument(
         'hand',
         default_value='v2',
@@ -129,6 +135,7 @@ def generate_launch_description():
         fake_joint_states_arg,
         tag_size_arg,
         hand_arg,
+        cube_edge_arg,
         nodes,
     ])
 
@@ -139,7 +146,11 @@ def launch_setup(context, *args, **kwargs):
     
     # Get launch arguments
     calibration_file = LaunchConfiguration('calibration').perform(context)
-    hand_cfg_name = 'orcahand_' + LaunchConfiguration('hand').perform(context)
+    hand = LaunchConfiguration('hand').perform(context)
+    hand_cfg_name = 'orcahand_' + hand
+    # the cube: cube_edge:=... or the hand's task cube (v2 45 mm; baby: cube_spin_policy.HANDS, placeholder 22.5 mm)
+    cube_edge = LaunchConfiguration('cube_edge').perform(context)
+    cube_edge = float(cube_edge) if cube_edge else {'v2': 0.045, 'baby': 0.0225}[hand]
     policy_file = LaunchConfiguration('policy').perform(context)
     dry_run = LaunchConfiguration('dry_run').perform(context).lower() == 'true'
     model_path = LaunchConfiguration('model_path').perform(context)
@@ -159,14 +170,14 @@ def launch_setup(context, *args, **kwargs):
     orca_xacro = os.path.join(
         get_package_share_directory('viz'),
         "models",
-        "orcahand_v2",
-        "orcahand_v2.urdf.xacro"
+        hand_cfg_name,
+        f"{hand_cfg_name}.urdf.xacro"
     )
     orca_robot_desc = xacro.process_file(orca_xacro, mappings={'hand_chirality': 'right'}).toxml()
 
     orca_scheme_filepath = os.path.join(
         get_package_share_directory("viz"),
-        f"models/orcahand_v2/scheme_orcahand_v2.yaml"
+        f"models/{hand_cfg_name}/scheme_{hand_cfg_name}.yaml"
     )
     
     robot_state_publisher = Node(
@@ -290,7 +301,8 @@ def launch_setup(context, *args, **kwargs):
             parameters=[{
                 'camera_name': camera_name,
                 'model_path': os.path.expanduser(model_path),
-                'show_windows': False
+                'show_windows': False,
+                'cube_edge_length': cube_edge,
             }]
         )
     else:
@@ -307,6 +319,7 @@ def launch_setup(context, *args, **kwargs):
             parameters=[{
                 'policy_ckpt_path': os.path.expanduser(policy_file),
                 'dry_run': dry_run,
+                'hand': hand,
                 'hand_config_path': os.path.join(
                     get_package_share_directory('hand_control'),
                     'orca', 'configs', hand_cfg_name, 'right', 'config.yaml'

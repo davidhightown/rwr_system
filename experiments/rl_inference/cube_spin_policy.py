@@ -92,6 +92,55 @@ OBS_T_HAND = np.array([
 ])
 # the mount in hand_root (orcahand_v2.urdf.xacro); the tag's pose is measured from it
 MOUNT_IN_HAND = np.array([-0.01, 0.0, -0.058])
+
+
+class HandGeometry(NamedTuple):
+    """What a policy and the digital twin need to know about the hand's model in the simulation (--hand)."""
+    model: str              # the viz model and URDF (src/viz/models/<model>/<model>.urdf.xacro)
+    joint_limits_deg: dict  # USD joint order (= the policy's) and the limits the task normalises over
+    goal_pos: tuple         # the commanded cube position, in the frame the simulation observes the cube in
+    obs_t_hand: np.ndarray  # hand_root in that frame (from the robot's init_state pos/rot in the task)
+    cube_edge: float        # the task's cube (m)
+
+
+# The baby hand (faive_lab tasks orca-baby-..., orca_baby_env_cfg.py): the same joint order and the same robot rotation
+# as ORCA v2, its own joint limits (the Fusion collision sweep, abduction towards the thumb positive), robot root at
+# BABY_ROBOT_POS (0.0049, 0.1576, 0.0383) and every task length scaled by the palm ratio 0.5225 (goal 0.05 -> 0.0261 m).
+# Same stand and mount as ORCA v2, so MOUNT_IN_HAND, hand_T_camera() and axis_in_camera() hold for it too.
+BABY_JOINT_LIMITS_USD_DEG = {
+    "wrist": (-57.44, 34.62),
+    "index_abd": (-27.69, 28.12),
+    "middle_abd": (-27.44, 28.75),
+    "pinky_abd": (-28.12, 28.12),
+    "ring_abd": (-28.12, 26.0),
+    "thumb_cmc": (-46.29, 33.34),
+    "index_mcp": (-28.44, 104.0),
+    "middle_mcp": (-28.31, 103.69),
+    "pinky_mcp": (-30.44, 101.81),
+    "ring_mcp": (-28.31, 103.69),
+    "thumb_abd": (-20.12, 56.62),
+    "index_pip": (-16.5, 101.19),
+    "middle_pip": (-16.5, 101.19),
+    "pinky_pip": (-16.81, 98.31),
+    "ring_pip": (-16.5, 101.19),
+    "thumb_mcp": (-28.44, 104.0),
+    "thumb_dip": (-16.5, 105.69),
+}
+BABY_OBS_T_HAND = OBS_T_HAND.copy()
+BABY_OBS_T_HAND[:3, 3] = (0.0049, 0.1576, 0.0383)
+BABY_CUBE_EDGE = 0.0225  # PLACEHOLDER (= faive_lab BABY_CUBE_EDGE_M) until the baby cube is known
+
+HANDS = {
+    "v2": HandGeometry("orcahand_v2", JOINT_LIMITS_USD_DEG, GOAL_POS, OBS_T_HAND, 0.045),
+    "baby": HandGeometry("orcahand_baby", BABY_JOINT_LIMITS_USD_DEG, (0.0, 0.0, -0.026125), BABY_OBS_T_HAND,
+                         BABY_CUBE_EDGE),
+}
+assert list(BABY_JOINT_LIMITS_USD_DEG) == list(JOINT_LIMITS_USD_DEG)
+
+
+def geometry(hand="v2"):
+    """The HandGeometry of --hand (v2 or baby)."""
+    return HANDS[hand]
 RECURRENT_STATE = ("hidden_state", "cell_state")  # buffers of an exported recurrent policy (rsl_rl's exporter)
 
 
@@ -204,8 +253,9 @@ class CubePose:
     detection, after restart() and after a gap of more than CUBE_FILTER_MAX_GAP_S, as the simulated tracker starts at
     the true pose at every reset. smoothing=False: the raw detections, as before 2026-11-13."""
 
-    def __init__(self, timeout_s=CUBE_POSE_TIMEOUT_S, smoothing=True):
+    def __init__(self, timeout_s=CUBE_POSE_TIMEOUT_S, smoothing=True, hand="v2"):
         self.timeout_s = float(timeout_s)
+        self.obs_t_hand = geometry(hand).obs_t_hand
         self.smoothing = bool(smoothing)
         self.k_pos, self.k_vel = kalman_gains(CUBE_KALMAN_Q, CUBE_KALMAN_R, CUBE_FILTER_DT)
         self.pos = self.quat = self.stamp = None
@@ -221,7 +271,7 @@ class CubePose:
         """A new pose of the cube in hand_root (4x4) seen at stamp (seconds)."""
         if self.stamp is not None and stamp < self.stamp:
             return
-        obs_T_cube = OBS_T_HAND @ np.asarray(hand_T_cube, dtype=float)
+        obs_T_cube = self.obs_t_hand @ np.asarray(hand_T_cube, dtype=float)
         pos = obs_T_cube[:3, 3].astype(np.float64)
         quat = wxyz(Rotation.from_matrix(obs_T_cube[:3, :3])).astype(np.float64)
         gap = None if self.stamp is None else float(stamp) - self.stamp
@@ -351,18 +401,20 @@ class CubeSpinPolicy:
 
     def __init__(self, policy_path, joint_order, goal_ang_vel=1.0, action_alpha=0.2, velocity_obs_scale=0.2,
                  use_cube_pose=False, axis="z", goal_tolerance=None, seed=None, goal_mode="uniform",
-                 goal_turns=None):
+                 goal_turns=None, hand="v2"):
         self.joint_order = list(joint_order)  # the hand driver's order (config.yaml joint_ids)
-        self.joint_order_usd = list(JOINT_LIMITS_USD_DEG)
+        self.geometry = geometry(hand)  # the hand the policy was trained on (--hand)
+        self.joint_order_usd = list(self.geometry.joint_limits_deg)
         if set(self.joint_order) != set(self.joint_order_usd):
             raise ValueError(f"hand config joints {self.joint_order} do not match the policy's joints "
                              f"{self.joint_order_usd}")
         self.robot_to_usd_idx = [self.joint_order.index(name) for name in self.joint_order_usd]
         self.usd_to_robot_idx = [self.joint_order_usd.index(name) for name in self.joint_order]
-        self.limits_usd = np.deg2rad(np.array(list(JOINT_LIMITS_USD_DEG.values()), dtype=np.float32))
+        self.limits_usd = np.deg2rad(np.array(list(self.geometry.joint_limits_deg.values()), dtype=np.float32))
         self.action_alpha = float(action_alpha)
         self.velocity_obs_scale = float(velocity_obs_scale)
-        self.goal_command = np.array([*GOAL_POS, *(float(goal_ang_vel) * np.array(AXES[axis]))], dtype=np.float32)
+        self.goal_command = np.array([*self.geometry.goal_pos, *(float(goal_ang_vel) * np.array(AXES[axis]))],
+                                     dtype=np.float32)
 
         self.policy = torch.jit.load(str(policy_path), map_location="cpu").eval()
         size = input_size(self.policy)

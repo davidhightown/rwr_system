@@ -1,0 +1,64 @@
+# Baby hand (Fusion: Hand-Assembly-v2) - joint ranges for orca_core
+# Convention = ORCA v2 (orca_core/models/v2/shared.yaml): degrees, 0 = straight, flexion positive,
+# abduction positive = towards the pinky side.
+# Measured by collision sweep with each finger "alone in the carpal" (own finger + DorsalShell only),
+# value = last collision-free angle (< 0.2 mm^3 overlap), no safety margin.
+# Directions verified geometrically in Fusion (fingertip movement for +5 deg per joint).
+# thumb_cmc zero placed so the 79.6 deg range splits like ORCA v2 (-40.86 / +29.43).
+# wrist: measured in Hand-V2/Hand-Wrist-Assembly (Hand-Assembly-v2 + WristAdapter_V2),
+#   carpal (DorsalShell) vs adapter, hand rotated about the carpal pivot axis (world X).
+#   Flexion (palm side, +Y) = ORCA positive; the larger free side maps to ORCA's larger
+#   (negative) side, same pattern as ORCA v2 (-64.46 / +38.51).
+#
+# Paste into your own model config (e.g. orca_core/models/v2/<your-hand>/config.yaml);
+# the model config is merged over shared.yaml, so these override the ORCA values.
+
+joint_roms:
+  wrist: [-57.44, 34.62]        # ORCA v2: [-64.46, 38.51]
+  thumb_cmc: [-46.29, 33.34]    # ORCA v2: [-40.86, 29.43]
+  thumb_abd: [-20.12, 56.62]    # ORCA v2: [-14.72, 53.97]
+  thumb_mcp: [-28.44, 104.00]   # ORCA v2: [-21.26, 103.93]
+  thumb_dip: [-16.50, 105.69]   # ORCA v2: [-12.57, 106.29]
+  index_abd: [-28.12, 27.69]    # ORCA v2: [-22.07, 28.64]
+  index_mcp: [-28.44, 104.00]   # ORCA v2: [-22.75, 103.69]
+  index_pip: [-16.50, 101.19]   # ORCA v2: [-9.01, 106.43]
+  middle_abd: [-28.75, 27.44]   # ORCA v2: [-28.6, 24.72]
+  middle_mcp: [-28.31, 103.69]  # ORCA v2: [-24.91, 100]
+  middle_pip: [-16.50, 101.19]  # ORCA v2: [-12.5, 106.93]
+  ring_abd: [-26.00, 28.12]     # ORCA v2: [-27.31, 21.48]
+  ring_mcp: [-28.31, 103.69]    # ORCA v2: [-23.74, 101.55]
+  ring_pip: [-16.50, 101.19]    # ORCA v2: [-12.8, 104.21]
+  pinky_abd: [-28.12, 28.12]    # ORCA v2: [-30.86, 27.76]
+  pinky_mcp: [-30.44, 101.81]   # ORCA v2: [-21.4, 100.76]
+  pinky_pip: [-16.81, 98.31]    # ORCA v2: [-12.62, 108.4]
+
+neutral_position:   # = ORCA v2 orcahand-right values (all inside the ranges above)
+  wrist: -20
+  thumb_cmc: 0
+  thumb_abd: 50
+  thumb_mcp: 33
+  thumb_dip: 18
+  index_abd: -14
+  index_mcp: 2
+  index_pip: 6
+  middle_abd: -4
+  middle_mcp: 2
+  middle_pip: 4
+  ring_abd: 10
+  ring_mcp: -2
+  ring_pip: 8
+  pinky_abd: 22
+  pinky_mcp: -4
+  pinky_pip: -2
+
+# Fusion joint -> ORCA joint, Fusion limits written (deg), sign ORCA vs Fusion
+# Wrist (Hand-Wrist-Assembly)  wrist   -34.63 .. 57.44   rest 20      ORCA = -F
+# Rev_T_TP-Carpal          thumb_cmc   215.19 .. 294.82  rest 261.48  ORCA = +(F - 261.48)
+# TP-AP joint (abduction)  thumb_abd   -57.62 .. 19.14   rest -50.99  ORCA = -(F + 0.99)
+# MCP joint  Thumb-v2.2    thumb_mcp  -104.00 .. 28.44   rest -33     ORCA = -F
+# PIP joint  Thumb-v2.2    thumb_dip  -105.69 .. 16.50   rest -18     ORCA = -F
+# Rev_I_AP-Carpal          index_abd   -28.13 .. 27.69   rest -14     ORCA = +F
+# Rev_M1_AP-Carpal         middle_abd  -28.75 .. 27.44   rest -4      ORCA = +F
+# Rev_M2_AP-Carpal         ring_abd    -26.00 .. 28.12   rest 10      ORCA = +F
+# Rev_P_AP-Carpal          pinky_abd   -28.13 .. 28.12   rest 22      ORCA = +F
+# MCP / PIP joints (Index, Middle:1, Middle:2 = ring, Pinkie)          ORCA = -F

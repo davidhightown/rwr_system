@@ -58,6 +58,7 @@ class PolicyInferenceNodeV2(Node):
         # ========== ROS2 Parameters ==========
         self.declare_parameter("policy_ckpt_path", "")
         self.declare_parameter("hand_config_path", str(DEFAULT_HAND_CONFIG))
+        self.declare_parameter("hand", "v2")               # the hand the policy was trained on: v2 or baby (cube_spin_policy.HANDS)
         self.declare_parameter("policy_hz", 20.0)          # the task runs the policy at 20 Hz (decimation 6, dt 1/120)
         self.declare_parameter("action_alpha", 0.2)        # moving average of the task's action term
         self.declare_parameter("velocity_obs_scale", 0.2)  # joint_vel observation scale in the task
@@ -91,7 +92,8 @@ class PolicyInferenceNodeV2(Node):
             raise ValueError("Set policy_ckpt_path to the exported policy.pt (faive_lab logs/.../exported/policy.pt)")
         self.core = CubeSpinPolicy(self.policy_ckpt_path, hand_config["joint_ids"],
                                    goal_ang_vel=float(self.get_parameter("goal_ang_vel").value),
-                                   action_alpha=self.action_alpha, velocity_obs_scale=self.velocity_obs_scale)
+                                   action_alpha=self.action_alpha, velocity_obs_scale=self.velocity_obs_scale,
+                                   hand=str(self.get_parameter("hand").value))
         self.joint_order_usd = self.core.joint_order_usd
         self.get_logger().info(f"Loaded policy {self.policy_ckpt_path} ({OBS_DIM} observations -> 17 actions)")
 
@@ -171,12 +173,7 @@ class PolicyInferenceNodeV2(Node):
             # root link right_forearm, and hand_root -> forearm 90 deg about x (orcahand_v2.urdf.xacro): 120.2 deg about x.
             # If your simulator observes the cube relative to the hand instead, note that the robot's root link is
             # forearm, not hand_root: use forearm_T_hand_root (90 deg about -x) @ hand_T_cube.
-            obs_T_hand = np.array([
-                [1.0,  0.0,     0.0,     0.0004],
-                [0.0, -0.5034, -0.8641,  0.1512],
-                [0.0,  0.8641, -0.5034, -0.0187],
-                [0.0,  0.0,     0.0,     1.0],
-            ])
+            obs_T_hand = self.core.geometry.obs_t_hand  # cube_spin_policy.HANDS: this pose for v2, BABY_OBS_T_HAND for the baby
             obs_T_cube = obs_T_hand @ hand_T_cube
 
             object_pos = obs_T_cube[:3, 3].astype(np.float32)
