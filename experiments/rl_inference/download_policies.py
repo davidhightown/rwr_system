@@ -83,7 +83,8 @@ def training_summary(config):
     group = (env.get("observations") or {}).get(actor_obs[0]) or {}
     history = {term: cfg["history_length"] for term, cfg in group.items()
                if isinstance(cfg, dict) and cfg.get("history_length")}
-    commands = {name: {k: cfg[k] for k in ("axis_probs", "angular_vel_range", "goal_mode") if cfg.get(k) is not None}
+    keys = ("axis_probs", "angular_vel_range", "direction", "goal_mode")
+    commands = {name: {k: cfg[k] for k in keys if cfg.get(k) is not None}
                 for name, cfg in (env.get("commands") or {}).items() if isinstance(cfg, dict)}
     # a run with an alpha curriculum (GatedActionAlpha) keeps its start alpha in env_cfg; the alpha it ended at, which
     # the policy must run with, is in the run config's deploy_action_alpha
