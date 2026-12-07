@@ -1,7 +1,9 @@
 """
 Build the baby hand's robot models from the Fusion 360 export (hand_model.json + meshes/*.stl, task_x).
 
-    python build_from_fusion.py <export>   # fusion_export/ + the export's meshes/ (see fusion_export/README.md)
+    python build_from_fusion.py <export>   # fusion_export/<date>/ + the export's meshes/ (fusion_export/README.md)
+
+Current models: the export of 7 Dec 2026 (model v2). The 27 Nov export (v1) had the thumb rotated 33.35 deg.
 
 Writes, next to this file:
   orcahand_baby.urdf.xacro   RViz, digital twin, retargeting (same link and joint names as orcahand_v2)

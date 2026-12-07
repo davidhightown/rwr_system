@@ -9,7 +9,12 @@
     python experiments/rl_inference/demo.py --mode extero --mock            # rehearsal: fake hand, drawn cube
 
 Everything a demo uses (policy file, servo acceleration, action alpha, speed, temperatures, camera) is in one YAML
-file, experiments/cfgs/demo.yaml (--config another one).
+file, experiments/cfgs/demo.yaml (--config another one; experiments/cfgs/demo_baby.yaml for --hand baby). --model,
+--action-alpha and --speed override the mode's section for one demo; with --model alone, the action alpha is the one
+the policy was trained with (its .json):
+
+    python experiments/rl_inference/demo.py --hand baby --mode proprio --config experiments/cfgs/demo_baby.yaml \
+        --model models_baby/baby_ibex_aramp05_plusz_a05speed_policy.pt
 
 A program of its own (it does not use eval_policies.py): it starts the hand controller, the dashboard's process (with
 the camera and the cube detector when there is a camera) and the digital twin's renderer, and runs the policy in a
@@ -149,6 +154,19 @@ def load_plan(config_path, mode, task=None):
     else:
         runs = [(f"run {i + 1}", "z") for i in range(repeats)]
     return dict(kind=kind, common=common, section=section, camera=camera, runs=runs, config_path=str(config_path))
+
+
+def override_section(section, cli):
+    """--model, --action-alpha and --speed in place of the mode section's values (in place)."""
+    if cli.model:
+        section["model"] = cli.model
+        trained_alpha = training_info(repo_path(cli.model)).get("action_alpha")
+        if trained_alpha is not None:
+            section["action_alpha"] = trained_alpha
+    if cli.action_alpha is not None:
+        section["action_alpha"] = cli.action_alpha
+    if cli.speed is not None:
+        section["speed"] = cli.speed
 
 
 def settings(plan, cli):
@@ -1460,10 +1478,16 @@ def main(argv=None):
     p.add_argument("--windowed", action="store_true", help="The dashboard in a window, not full screen.")
     p.add_argument("--progress-every", type=float, default=PROGRESS_EVERY_S, metavar="S", help="A progress line in "
                    "the terminal every S seconds of a run (default %(default)g; 0: none).")
+    p.add_argument("--model", help="Policy file instead of the mode's model (its action alpha comes with it, from "
+                   "its .json, unless --action-alpha).")
+    p.add_argument("--action-alpha", type=float, help="Action alpha instead of the mode's (must be the training value).")
+    p.add_argument("--speed", type=float, help="Commanded speed in rad/s instead of the mode's (the sign is the "
+                   "direction).")
     cli = p.parse_args(argv)
     global HAND_CONFIG, HAND_CFG_NAME, HAND
     HAND_CONFIG, HAND_CFG_NAME, HAND = hands.config_path(cli.hand), hands.cfg_name(cli.hand), cli.hand
     plan = load_plan(cli.config, cli.mode, cli.task)
+    override_section(plan["section"], cli)
     a = settings(plan, cli)
     label = MODE_LABELS[a.kind] + (" + camera" if a.kind == "proprio" and a.camera else "")
     rule(f"ORCA HAND DEMO  {label}")

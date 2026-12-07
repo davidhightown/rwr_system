@@ -35,9 +35,9 @@
 	</link>
 	<link name="right_carpals">
 		<inertial>
-			<origin xyz="0.0001575 -0.0004226 0.0196644" rpy="0 0 0"/>
-			<mass value="0.0165233"/>
-			<inertia ixx="2.42901457e-06" iyy="4.02622005e-06" izz="2.10495377e-06" ixy="-5.48348871e-08" ixz="9.23478426e-08" iyz="1.71584103e-07"/>
+			<origin xyz="0.0001641 -0.0004056 0.0196853" rpy="0 0 0"/>
+			<mass value="0.0164614"/>
+			<inertia ixx="2.41226933e-06" iyy="4.00954062e-06" izz="2.10056343e-06" ixy="-5.63989753e-08" ixz="9.44326232e-08" iyz="1.67077376e-07"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -145,9 +145,9 @@
 	</link>
 	<link name="right_index_fingertip_assembly">
 		<inertial>
-			<origin xyz="-0.00151 -0.0002071 0.0079482" rpy="0 0 0"/>
-			<mass value="0.0009394"/>
-			<inertia ixx="5.02661066e-08" iyy="5.18951986e-08" izz="8.32466701e-09" ixy="5.60034672e-10" ixz="7.91626339e-09" iyz="-3.48040048e-09"/>
+			<origin xyz="-0.0015299 -0.0003309 0.0079986" rpy="0 0 0"/>
+			<mass value="0.0009726"/>
+			<inertia ixx="5.1472577e-08" iyy="5.27085785e-08" izz="8.92316463e-09" ixy="5.02576292e-10" ixz="8.04474034e-09" iyz="-3.36351732e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -176,9 +176,9 @@
 	</link>
 	<link name="right_index_pp">
 		<inertial>
-			<origin xyz="-0.0014699 -0.0009592 0.0072503" rpy="0 0 0"/>
-			<mass value="0.0012034"/>
-			<inertia ixx="5.02889419e-08" iyy="5.31083799e-08" izz="1.49482727e-08" ixy="-4.63859678e-10" ixz="6.9132768e-09" iyz="3.18600827e-09"/>
+			<origin xyz="-0.0014879 -0.0010663 0.0073015" rpy="0 0 0"/>
+			<mass value="0.0012373"/>
+			<inertia ixx="5.10152371e-08" iyy="5.34195169e-08" izz="1.56820871e-08" ixy="-5.42915505e-10" ixz="6.93362584e-09" iyz="3.43759427e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -232,9 +232,9 @@
 	</link>
 	<link name="right_middle_fingertip_assembly">
 		<inertial>
-			<origin xyz="-3.97e-05 -0.0002117 0.0081063" rpy="0 0 0"/>
-			<mass value="0.0009419"/>
-			<inertia ixx="5.19749488e-08" iyy="5.21310721e-08" izz="6.91791659e-09" ixy="-8.9177933e-11" ixz="3.01792273e-10" iyz="-3.51454565e-09"/>
+			<origin xyz="-3.93e-05 -0.0003374 0.0081633" rpy="0 0 0"/>
+			<mass value="0.0009748"/>
+			<inertia ixx="5.31958274e-08" iyy="5.29157994e-08" izz="7.48982659e-09" ixy="-8.69482214e-11" ixz="3.04751144e-10" iyz="-3.40268128e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -263,9 +263,9 @@
 	</link>
 	<link name="right_middle_pp">
 		<inertial>
-			<origin xyz="-6.43e-05 -0.0011075 0.0080651" rpy="0 0 0"/>
-			<mass value="0.0013625"/>
-			<inertia ixx="6.61435874e-08" iyy="6.73074539e-08" izz="1.58370077e-08" ixy="-1.262732e-11" ixz="-8.51952228e-11" iyz="4.5195377e-09"/>
+			<origin xyz="-6.34e-05 -0.001205 0.0081083" rpy="0 0 0"/>
+			<mass value="0.0013965"/>
+			<inertia ixx="6.6892217e-08" iyy="6.75952687e-08" izz="1.65969157e-08" ixy="-7.41826682e-12" ixz="-8.76884989e-11" iyz="4.76628407e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -319,9 +319,9 @@
 	</link>
 	<link name="right_pinky_fingertip_assembly">
 		<inertial>
-			<origin xyz="0.0022258 0.0006469 0.0060582" rpy="0 0 0"/>
-			<mass value="0.0007109"/>
-			<inertia ixx="2.74138936e-08" iyy="2.92963753e-08" izz="7.95118598e-09" ixy="-1.86991318e-09" ixz="-7.56582494e-09" iyz="-4.85484807e-09"/>
+			<origin xyz="0.0022837 0.0005052 0.0061362" rpy="0 0 0"/>
+			<mass value="0.00074"/>
+			<inertia ixx="2.84064726e-08" iyy="2.99114879e-08" izz="8.64865891e-09" ixy="-1.7092523e-09" ixz="-7.75568736e-09" iyz="-4.70716578e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -350,9 +350,9 @@
 	</link>
 	<link name="right_pinky_pp">
 		<inertial>
-			<origin xyz="0.0021424 -0.0002531 0.0054463" rpy="0 0 0"/>
-			<mass value="0.0008477"/>
-			<inertia ixx="2.40770061e-08" iyy="2.77799823e-08" izz="1.07555376e-08" ixy="-2.10480068e-10" ixz="-6.29611155e-09" iyz="1.20066527e-10"/>
+			<origin xyz="0.0021961 -0.0003812 0.0055186" rpy="0 0 0"/>
+			<mass value="0.0008804"/>
+			<inertia ixx="2.47062102e-08" iyy="2.81303345e-08" izz="1.13965009e-08" ixy="-5.49593112e-11" ixz="-6.35705774e-09" iyz="3.45456683e-10"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -406,9 +406,9 @@
 	</link>
 	<link name="right_ring_fingertip_assembly">
 		<inertial>
-			<origin xyz="0.0011738 -0.0001098 0.0080231" rpy="0 0 0"/>
-			<mass value="0.0009419"/>
-			<inertia ixx="5.11910518e-08" iyy="5.20175028e-08" izz="7.8153542e-09" ixy="-6.90252312e-10" ixz="-5.97672418e-09" iyz="-3.99881867e-09"/>
+			<origin xyz="0.0011935 -0.0002343 0.0080793" rpy="0 0 0"/>
+			<mass value="0.0009748"/>
+			<inertia ixx="5.23921496e-08" iyy="5.28086709e-08" izz="8.40061082e-09" ixy="-6.35036818e-10" ixz="-6.0781304e-09" iyz="-3.89695672e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -437,9 +437,9 @@
 	</link>
 	<link name="right_ring_pp">
 		<inertial>
-			<origin xyz="0.0012215 -0.0010048 0.0079859" rpy="0 0 0"/>
-			<mass value="0.0013625"/>
-			<inertia ixx="6.49216416e-08" iyy="6.74040288e-08" izz="1.69625112e-08" ixy="4.4724053e-10" ixz="-7.80190739e-09" iyz="3.80618033e-09"/>
+			<origin xyz="0.0012373 -0.0011014 0.0080286" rpy="0 0 0"/>
+			<mass value="0.0013965"/>
+			<inertia ixx="6.56589391e-08" iyy="6.77024137e-08" izz="1.772291e-08" ixy="5.28187854e-10" ixz="-7.82386008e-09" iyz="4.04845924e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -468,9 +468,9 @@
 	</link>
 	<link name="right_thumb_ap">
 		<inertial>
-			<origin xyz="-0.0038315 0.0053948 -0.0001196" rpy="0 0 0"/>
-			<mass value="0.0006655"/>
-			<inertia ixx="1.72009637e-08" iyy="1.25662534e-08" izz="2.14395508e-08" ixy="5.3175614e-09" ixz="1.12559863e-09" iyz="1.95337374e-11"/>
+			<origin xyz="-0.0001618 0.0060043 0.0029732" rpy="0 0 0"/>
+			<mass value="0.0006891"/>
+			<inertia ixx="2.12282086e-08" iyy="1.17810816e-08" izz="1.95375557e-08" ixy="9.64185402e-10" ixz="1.32776664e-09" iyz="-4.31641238e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -493,9 +493,9 @@
 	</link>
 	<link name="right_thumb_dp">
 		<inertial>
-			<origin xyz="-0.0027801 0.0040072 -0.0001507" rpy="0 0 0"/>
-			<mass value="0.0007032"/>
-			<inertia ixx="1.64519913e-08" iyy="9.23821824e-09" izz="2.0515914e-08" ixy="6.92173899e-09" ixz="6.70798387e-10" iyz="-8.09368012e-10"/>
+			<origin xyz="-0.0008511 0.0047202 0.0016447" rpy="0 0 0"/>
+			<mass value="0.0007352"/>
+			<inertia ixx="2.15904735e-08" iyy="8.39577691e-09" izz="1.87585074e-08" ixy="1.41314856e-09" ixz="5.50285798e-10" iyz="-5.93007364e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -524,9 +524,9 @@
 	</link>
 	<link name="right_thumb_pp">
 		<inertial>
-			<origin xyz="-0.0037062 0.0048751 -0.0007338" rpy="0 0 0"/>
-			<mass value="0.0010337"/>
-			<inertia ixx="2.79513739e-08" iyy="2.07867519e-08" izz="3.76116598e-08" ixy="1.21277908e-08" ixz="-6.53101367e-10" iyz="1.79067402e-09"/>
+			<origin xyz="-0.0013365 0.0059014 0.0015852" rpy="0 0 0"/>
+			<mass value="0.0010649"/>
+			<inertia ixx="3.68204647e-08" iyy="1.55317862e-08" izz="3.57665972e-08" ixy="4.53410194e-09" ixz="1.9429685e-09" iyz="-7.25785131e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -555,9 +555,9 @@
 	</link>
 	<link name="right_thumb_tp">
 		<inertial>
-			<origin xyz="-0.0003616 0.0007163 -9.25e-05" rpy="0 0 0"/>
+			<origin xyz="-2.04e-05 0.0007808 0.0002059" rpy="0 0 0"/>
 			<mass value="0.0012015"/>
-			<inertia ixx="3.3650783e-08" iyy="3.70220223e-08" izz="2.86169928e-08" ixy="-5.35774677e-09" ixz="5.75983023e-09" iyz="4.7109176e-09"/>
+			<inertia ixx="3.20409934e-08" iyy="3.74817288e-08" izz="2.97671257e-08" ixy="-4.00499952e-09" ixz="5.70276796e-09" iyz="6.1391956e-09"/>
 		</inertial>
 		<visual>
 			<origin xyz="0 0 0" rpy="0 0 0"/>
@@ -588,29 +588,29 @@
 	<joint name="right_thumb_cmc" type="revolute">
 		<parent link="right_carpals"/>
 		<child link="right_thumb_tp"/>
-		<origin xyz="-0.0140761 0.0055878 0.0176312" rpy="0 0 0"/>
+		<origin xyz="-0.0140735 0.0055885 0.0176335" rpy="0 0 0"/>
 		<axis xyz="0.567612 0.378756 -0.731"/>
-		<limit lower="-0.807912911" upper="0.581892773" effort="100" velocity="100"/>
+		<limit lower="-0.807912911" upper="0.58171824" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_thumb_abd" type="revolute">
 		<parent link="right_thumb_tp"/>
 		<child link="right_thumb_ap"/>
-		<origin xyz="-0.0009614 0.0041875 -0.0012127" rpy="0 0 0"/>
-		<axis xyz="0.614294 0.396303 0.682339"/>
-		<limit lower="-0.351160246" upper="0.988205422" effort="100" velocity="100"/>
+		<origin xyz="-0.0001827 0.0045404 -0.0004272" rpy="0 0 0"/>
+		<axis xyz="0.814518 -0.129063 0.5656"/>
+		<limit lower="-0.351160246" upper="0.988379955" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_thumb_mcp" type="revolute">
 		<parent link="right_thumb_ap"/>
 		<child link="right_thumb_pp"/>
-		<origin xyz="-0.0078943 0.0115027 4.6e-05" rpy="0 0 0"/>
-		<axis xyz="0.737507 0.5005 -0.453413"/>
+		<origin xyz="-0.0009766 0.0125983 0.0059853" rpy="0 0 0"/>
+		<axis xyz="0.810655 0.321517 -0.489351"/>
 		<limit lower="-0.496371639" upper="1.81514242" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_thumb_dip" type="revolute">
 		<parent link="right_thumb_pp"/>
 		<child link="right_thumb_dp"/>
-		<origin xyz="-0.0091637 0.0131244 -0.000418" rpy="0 0 0"/>
-		<axis xyz="0.737507 0.5005 -0.453413"/>
+		<origin xyz="-0.0024491 0.0147798 0.0056535" rpy="0 0 0"/>
+		<axis xyz="0.810655 0.321517 -0.489351"/>
 		<limit lower="-0.287979327" upper="1.84463849" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_index_abd" type="revolute">
@@ -623,14 +623,14 @@
 	<joint name="right_index_mcp" type="revolute">
 		<parent link="right_index_ap"/>
 		<child link="right_index_pp"/>
-		<origin xyz="-0.001732 -0.0002419 0.0092252" rpy="0 0 0"/>
+		<origin xyz="-0.0017323 -0.0002461 0.0092252" rpy="0 0 0"/>
 		<axis xyz="-0.979501 0.087152 -0.181611"/>
 		<limit lower="-0.496371639" upper="1.81514242" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_index_pip" type="revolute">
 		<parent link="right_index_pp"/>
 		<child link="right_index_fingertip_assembly"/>
-		<origin xyz="-0.0034359 -0.0007324 0.0181798" rpy="0 0 0"/>
+		<origin xyz="-0.0034359 -0.0007325 0.0181795" rpy="0 0 0"/>
 		<axis xyz="-0.979501 0.087152 -0.181611"/>
 		<limit lower="-0.287979327" upper="1.76609867" effort="100" velocity="100"/>
 	</joint>
@@ -639,19 +639,19 @@
 		<child link="right_middle_ap"/>
 		<origin xyz="-0.0028532 -0.0011372 0.0417694" rpy="0 0 0"/>
 		<axis xyz="0 -1 0"/>
-		<limit lower="-0.478918347" upper="0.50178216" effort="100" velocity="100"/>
+		<limit lower="-0.478918347" upper="0.500734962" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_middle_mcp" type="revolute">
 		<parent link="right_middle_ap"/>
 		<child link="right_middle_pp"/>
-		<origin xyz="-2.63e-05 -0.000375 0.0096374" rpy="0 0 0"/>
-		<axis xyz="-0.999996 -0 -0.002727"/>
+		<origin xyz="-2.63e-05 -0.0003793 0.0096374" rpy="0 0 0"/>
+		<axis xyz="-0.999996 0 -0.002727"/>
 		<limit lower="-0.494102711" upper="1.8097319" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_middle_pip" type="revolute">
 		<parent link="right_middle_pp"/>
 		<child link="right_middle_fingertip_assembly"/>
-		<origin xyz="-5.45e-05 -0.0009994 0.0199988" rpy="0 0 0"/>
+		<origin xyz="-5.45e-05 -0.0009994 0.0199985" rpy="0 0 0"/>
 		<axis xyz="-0.999996 -0 -0.002727"/>
 		<limit lower="-0.287979327" upper="1.76609867" effort="100" velocity="100"/>
 	</joint>
@@ -660,19 +660,19 @@
 		<child link="right_ring_ap"/>
 		<origin xyz="0.0075803 -0.0007378 0.0381707" rpy="0 0 0"/>
 		<axis xyz="0.087156 -0.996195 -0"/>
-		<limit lower="-0.490786586" upper="0.453785606" effort="100" velocity="100"/>
+		<limit lower="-0.490961119" upper="0.453785606" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_ring_mcp" type="revolute">
 		<parent link="right_ring_ap"/>
 		<child link="right_ring_pp"/>
-		<origin xyz="0.0014268 -0.0002516 0.0095352" rpy="0 0 0"/>
+		<origin xyz="0.0014272 -0.0002558 0.0095352" rpy="0 0 0"/>
 		<axis xyz="-0.985635 -0.086232 0.145213"/>
 		<limit lower="-0.494102711" upper="1.8097319" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_ring_pip" type="revolute">
 		<parent link="right_ring_pp"/>
 		<child link="right_ring_fingertip_assembly"/>
-		<origin xyz="0.0029802 -0.0007425 0.0197869" rpy="0 0 0"/>
+		<origin xyz="0.0029801 -0.0007425 0.0197866" rpy="0 0 0"/>
 		<axis xyz="-0.985635 -0.086232 0.145213"/>
 		<limit lower="-0.287979327" upper="1.76609867" effort="100" velocity="100"/>
 	</joint>
@@ -681,19 +681,19 @@
 		<child link="right_pinky_ap"/>
 		<origin xyz="0.0177079 0.0009591 0.0335331" rpy="0 0 0"/>
 		<axis xyz="0.189862 -0.981698 0.014859"/>
-		<limit lower="-0.490786586" upper="0.490786586" effort="100" velocity="100"/>
+		<limit lower="-0.490961119" upper="0.490786586" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_pinky_mcp" type="revolute">
 		<parent link="right_pinky_ap"/>
 		<child link="right_pinky_pp"/>
-		<origin xyz="0.0031348 0.0006044 0.0082903" rpy="0 0 0"/>
+		<origin xyz="0.0031356 0.0006002 0.0082904" rpy="0 0 0"/>
 		<axis xyz="-0.917222 -0.171953 0.359356"/>
 		<limit lower="-0.531278224" upper="1.77691971" effort="100" velocity="100"/>
 	</joint>
 	<joint name="right_pinky_pip" type="revolute">
 		<parent link="right_pinky_pp"/>
 		<child link="right_pinky_fingertip_assembly"/>
-		<origin xyz="0.0055231 0.0007794 0.0144703" rpy="0 0 0"/>
+		<origin xyz="0.005523 0.0007794 0.01447" rpy="0 0 0"/>
 		<axis xyz="-0.917222 -0.171953 0.359356"/>
 		<limit lower="-0.293389847" upper="1.71583319" effort="100" velocity="100"/>
 	</joint>

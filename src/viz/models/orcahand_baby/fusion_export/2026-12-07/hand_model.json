@@ -1,0 +1,2005 @@
+{
+ "source": "Fusion project \"Task X - Skin\" / Hand-V2 / Hand-Assembly-v2 (+ WristAdapter_V2); wrist_adapter = WristAdapter_V2 version 1",
+ "frame": "hand frame = Hand-Assembly-v2 root, all joints at ORCA zero; +Z fingers, +Y palm, +X pinky",
+ "units": {
+  "length": "mm",
+  "angle": "deg",
+  "mass": "kg",
+  "inertia": "kg*m^2 about COM"
+ },
+ "joint_convention": "rotation by +q about axis_orca_positive (right-hand rule) through point_on_axis_mm = ORCA joint angle q",
+ "export_pose_offset_from_orca_zero_deg": {
+  "middle_abd": -0.002,
+  "ring_abd": 0.003,
+  "pinky_abd": 0.001,
+  "thumb_cmc": 0.021,
+  "thumb_abd": -0.01
+ },
+ "joints": [
+  {
+   "name": "index_abd",
+   "fusion_joint": "Rev_I_AP-Carpal",
+   "parent": "carpal",
+   "child": "index_ap",
+   "point_on_axis_mm": [
+    -11.0615,
+    0.5573,
+    9.9817
+   ],
+   "axis_orca_positive": [
+    0.085832,
+    0.996195,
+    0.015134
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -28.12,
+    27.69
+   ],
+   "neutral_deg": -14,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": 1
+  },
+  {
+   "name": "index_mcp",
+   "fusion_joint": "MCP joint",
+   "parent": "index_ap",
+   "child": "index_pp",
+   "point_on_axis_mm": [
+    -12.7938,
+    0.3112,
+    19.2069
+   ],
+   "axis_orca_positive": [
+    -0.979501,
+    0.087152,
+    -0.181611
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -28.44,
+    104.0
+   ],
+   "neutral_deg": 2,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "index_pip",
+   "fusion_joint": "PIP joint",
+   "parent": "index_pp",
+   "child": "index_ip",
+   "point_on_axis_mm": [
+    -16.2297,
+    -0.4213,
+    37.3864
+   ],
+   "axis_orca_positive": [
+    -0.979501,
+    0.087152,
+    -0.181611
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -16.5,
+    101.19
+   ],
+   "neutral_deg": 6,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "middle_abd",
+   "fusion_joint": "Rev_M1_AP-Carpal",
+   "parent": "carpal",
+   "child": "middle_ap",
+   "point_on_axis_mm": [
+    -0.3532,
+    -0.1982,
+    14.5194
+   ],
+   "axis_orca_positive": [
+    -0.0,
+    1.0,
+    -0.0
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -28.69,
+    27.44
+   ],
+   "neutral_deg": -4,
+   "fusion_zero_deg": 0.002,
+   "sign_orca_vs_fusion": 1
+  },
+  {
+   "name": "middle_mcp",
+   "fusion_joint": "MCP joint",
+   "parent": "middle_ap",
+   "child": "middle_pp",
+   "point_on_axis_mm": [
+    -0.3795,
+    -0.5775,
+    24.1568
+   ],
+   "axis_orca_positive": [
+    -0.999996,
+    0.0,
+    -0.002727
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -28.31,
+    103.69
+   ],
+   "neutral_deg": 2,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "middle_pip",
+   "fusion_joint": "PIP joint",
+   "parent": "middle_pp",
+   "child": "middle_ip",
+   "point_on_axis_mm": [
+    -0.434,
+    -1.5769,
+    44.1553
+   ],
+   "axis_orca_positive": [
+    -0.999996,
+    -0.0,
+    -0.002727
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -16.5,
+    101.19
+   ],
+   "neutral_deg": 4,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "pinky_abd",
+   "fusion_joint": "Rev_P_AP-Carpal",
+   "parent": "carpal",
+   "child": "pinky_ap",
+   "point_on_axis_mm": [
+    20.2079,
+    1.8981,
+    6.2831
+   ],
+   "axis_orca_positive": [
+    -0.189862,
+    0.981698,
+    -0.014859
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -28.12,
+    28.13
+   ],
+   "neutral_deg": 22,
+   "fusion_zero_deg": -0.001,
+   "sign_orca_vs_fusion": 1
+  },
+  {
+   "name": "pinky_mcp",
+   "fusion_joint": "MCP joint",
+   "parent": "pinky_ap",
+   "child": "pinky_pp",
+   "point_on_axis_mm": [
+    23.3435,
+    2.4983,
+    14.5735
+   ],
+   "axis_orca_positive": [
+    -0.917222,
+    -0.171953,
+    0.359356
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -30.44,
+    101.81
+   ],
+   "neutral_deg": -4,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "pinky_pip",
+   "fusion_joint": "PIP joint",
+   "parent": "pinky_pp",
+   "child": "pinky_ip",
+   "point_on_axis_mm": [
+    28.8665,
+    3.2777,
+    29.0435
+   ],
+   "axis_orca_positive": [
+    -0.917222,
+    -0.171953,
+    0.359356
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -16.81,
+    98.31
+   ],
+   "neutral_deg": -2,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "ring_abd",
+   "fusion_joint": "Rev_M2_AP-Carpal",
+   "parent": "carpal",
+   "child": "ring_ap",
+   "point_on_axis_mm": [
+    10.0803,
+    0.2012,
+    10.9207
+   ],
+   "axis_orca_positive": [
+    -0.087156,
+    0.996195,
+    0.0
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -26.0,
+    28.13
+   ],
+   "neutral_deg": 10,
+   "fusion_zero_deg": -0.003,
+   "sign_orca_vs_fusion": 1
+  },
+  {
+   "name": "ring_mcp",
+   "fusion_joint": "MCP joint",
+   "parent": "ring_ap",
+   "child": "ring_pp",
+   "point_on_axis_mm": [
+    11.5075,
+    -0.0546,
+    20.4559
+   ],
+   "axis_orca_positive": [
+    -0.985635,
+    -0.086232,
+    0.145213
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -28.31,
+    103.69
+   ],
+   "neutral_deg": -2,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "ring_pip",
+   "fusion_joint": "PIP joint",
+   "parent": "ring_pp",
+   "child": "ring_ip",
+   "point_on_axis_mm": [
+    14.4876,
+    -0.7971,
+    40.2425
+   ],
+   "axis_orca_positive": [
+    -0.985635,
+    -0.086232,
+    0.145213
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -16.5,
+    101.19
+   ],
+   "neutral_deg": 8,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "thumb_abd",
+   "fusion_joint": "TP-AP joint (abduction)",
+   "parent": "thumb_tp",
+   "child": "thumb_ap",
+   "point_on_axis_mm": [
+    -11.7562,
+    11.0679,
+    -10.0437
+   ],
+   "axis_orca_positive": [
+    0.814518,
+    -0.129063,
+    0.5656
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -20.12,
+    56.63
+   ],
+   "neutral_deg": 50,
+   "fusion_zero_deg": -0.99,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "thumb_cmc",
+   "fusion_joint": "Rev_T_TP-Carpal",
+   "parent": "carpal",
+   "child": "thumb_tp",
+   "point_on_axis_mm": [
+    -11.5735,
+    6.5275,
+    -9.6165
+   ],
+   "axis_orca_positive": [
+    0.567612,
+    0.378756,
+    -0.731
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -46.29,
+    33.33
+   ],
+   "neutral_deg": 0,
+   "fusion_zero_deg": 261.479,
+   "sign_orca_vs_fusion": 1
+  },
+  {
+   "name": "thumb_dip",
+   "fusion_joint": "PIP joint",
+   "parent": "thumb_pp",
+   "child": "thumb_dp",
+   "point_on_axis_mm": [
+    -15.1819,
+    38.446,
+    1.5951
+   ],
+   "axis_orca_positive": [
+    0.810655,
+    0.321517,
+    -0.489351
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -16.5,
+    105.69
+   ],
+   "neutral_deg": 18,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "thumb_mcp",
+   "fusion_joint": "MCP joint",
+   "parent": "thumb_ap",
+   "child": "thumb_pp",
+   "point_on_axis_mm": [
+    -12.7328,
+    23.6662,
+    -4.0584
+   ],
+   "axis_orca_positive": [
+    0.810655,
+    0.321517,
+    -0.489351
+   ],
+   "probe_angle_deg": 10.0,
+   "range_deg": [
+    -28.44,
+    104.0
+   ],
+   "neutral_deg": 33,
+   "fusion_zero_deg": 0.0,
+   "sign_orca_vs_fusion": -1
+  },
+  {
+   "name": "wrist",
+   "fusion_joint": "Wrist (Hand-Wrist-Assembly)",
+   "parent": "wrist_adapter",
+   "child": "carpal",
+   "point_on_axis_mm": [
+    2.5,
+    0.939,
+    -27.25
+   ],
+   "axis_orca_positive": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "range_deg": [
+    -57.44,
+    34.62
+   ],
+   "neutral_deg": -20.0,
+   "note": "axis = hand X through carpal pivot; ORCA positive = flexion (palm side, +Y); range measured with adapter v1 (27 Nov) and v2 (7 Dec): identical"
+  }
+ ],
+ "links": {
+  "carpal": {
+   "body": "DorsalShell",
+   "material": "Steel",
+   "mass_kg": 0.104211,
+   "volume_mm3": 13275.284,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    2.6641,
+    0.5334,
+    -7.5647
+   ],
+   "principal_moments_kg_m2": [
+    1.5437872e-05,
+    2.5483909e-05,
+    1.3030322e-05
+   ],
+   "principal_axes": [
+    [
+     0.962381,
+     0.00566,
+     0.271644
+    ],
+    [
+     -0.029844,
+     0.995936,
+     0.08498
+    ],
+    [
+     -0.270058,
+     -0.08989,
+     0.958639
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -20.5448,
+     -9.4,
+     -34.0
+    ],
+    [
+     25.5528,
+     12.1697,
+     18.7509
+    ]
+   ],
+   "mass_kg_print": 0.0164614,
+   "principal_moments_kg_m2_print": [
+    2.43859379e-06,
+    4.0254837e-06,
+    2.05829295e-06
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -20.544,
+     -9.4,
+     -34.0
+    ],
+    [
+     25.552,
+     12.169,
+     18.751
+    ]
+   ],
+   "stl": "meshes/carpal.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.001
+  },
+  "index_ap": {
+   "body": "I-AP-L",
+   "material": "Steel",
+   "mass_kg": 0.0032876,
+   "volume_mm3": 418.808,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -11.8249,
+    0.0524,
+    13.8349
+   ],
+   "principal_moments_kg_m2": [
+    6.4486e-08,
+    7.6848e-08,
+    4.7977e-08
+   ],
+   "principal_axes": [
+    [
+     0.979788,
+     -0.088927,
+     0.179184
+    ],
+    [
+     0.113728,
+     0.984535,
+     -0.133258
+    ],
+    [
+     -0.164563,
+     0.150943,
+     0.974749
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -18.7536,
+     -4.3549,
+     6.0352
+    ],
+    [
+     -5.3218,
+     5.4777,
+     24.4625
+    ]
+   ],
+   "mass_kg_print": 0.0005193,
+   "principal_moments_kg_m2_print": [
+    1.018627e-08,
+    1.213909e-08,
+    7.57852e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -17.989,
+     -4.303,
+     6.422
+    ],
+    [
+     -6.283,
+     5.364,
+     24.195
+    ]
+   ],
+   "stl": "meshes/index_ap.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.1822392,
+    0.97950079,
+    -0.08583165,
+    -1.2788212,
+    -0.0007638,
+    -0.0871524,
+    -0.9961947,
+    0.03154093,
+    -0.98325393,
+    0.18161128,
+    -0.01513444,
+    1.91785955,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.961,
+   "fusion_occurrence": "Index-v2.2:1+I-AP-L:1"
+  },
+  "index_ip": {
+   "body": "I-IP",
+   "material": "Steel",
+   "mass_kg": 0.0061574,
+   "volume_mm3": 784.386,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -17.7596,
+    -0.7522,
+    45.385
+   ],
+   "principal_moments_kg_m2": [
+    3.34525e-07,
+    3.35923e-07,
+    4.5575e-08
+   ],
+   "principal_axes": [
+    [
+     0.73504,
+     0.672912,
+     0.083104
+    ],
+    [
+     -0.653942,
+     0.735963,
+     -0.175266
+    ],
+    [
+     -0.1791,
+     0.074483,
+     0.981007
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -25.2004,
+     -7.3877,
+     32.5073
+    ],
+    [
+     -10.7137,
+     4.3274,
+     59.8338
+    ]
+   ],
+   "mass_kg_print": 0.0009726,
+   "principal_moments_kg_m2_print": [
+    5.284216e-08,
+    5.306305e-08,
+    7.19909e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -23.168,
+     -7.074,
+     33.233
+    ],
+    [
+     -11.413,
+     4.11,
+     59.3
+    ]
+   ],
+   "stl": "meshes/index_ip.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.1822392,
+    0.97950079,
+    -0.08583165,
+    -1.2788212,
+    -0.0007638,
+    -0.0871524,
+    -0.9961947,
+    0.03154093,
+    -0.98325393,
+    0.18161128,
+    -0.01513444,
+    1.91785955,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 2.032,
+   "fusion_occurrence": "Index-v2.2:1+I-IP:1"
+  },
+  "index_pp": {
+   "body": "I-PP",
+   "material": "Steel",
+   "mass_kg": 0.0078331,
+   "volume_mm3": 997.853,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -14.2817,
+    -0.7551,
+    26.5084
+   ],
+   "principal_moments_kg_m2": [
+    3.31215e-07,
+    3.40176e-07,
+    8.9026e-08
+   ],
+   "principal_axes": [
+    [
+     0.981098,
+     -0.074229,
+     0.178709
+    ],
+    [
+     0.056921,
+     0.993347,
+     0.100108
+    ],
+    [
+     -0.184951,
+     -0.088043,
+     0.978796
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -21.8952,
+     -7.4024,
+     13.5797
+    ],
+    [
+     -7.1071,
+     5.4566,
+     42.0182
+    ]
+   ],
+   "mass_kg_print": 0.0012373,
+   "principal_moments_kg_m2_print": [
+    5.231928e-08,
+    5.373485e-08,
+    1.406271e-08
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -21.274,
+     -7.087,
+     14.045
+    ],
+    [
+     -7.978,
+     5.27,
+     41.765
+    ]
+   ],
+   "stl": "meshes/index_pp.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.1822392,
+    0.97950079,
+    -0.08583165,
+    -1.2788212,
+    -0.0007638,
+    -0.0871524,
+    -0.9961947,
+    0.03154093,
+    -0.98325393,
+    0.18161128,
+    -0.01513444,
+    1.91785955,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.871,
+   "fusion_occurrence": "Index-v2.2:1+I-PP:1"
+  },
+  "middle_ap": {
+   "body": "M-AP-L",
+   "material": "Steel",
+   "mass_kg": 0.0034689,
+   "volume_mm3": 441.903,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -0.3645,
+    -0.7617,
+    18.7207
+   ],
+   "principal_moments_kg_m2": [
+    7.3296e-08,
+    8.6183e-08,
+    5.2178e-08
+   ],
+   "principal_axes": [
+    [
+     0.999998,
+     -0.000236,
+     0.001955
+    ],
+    [
+     0.000546,
+     0.987102,
+     -0.160094
+    ],
+    [
+     -0.001892,
+     0.160095,
+     0.9871
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -5.2921,
+     -4.8232,
+     11.4658
+    ],
+    [
+     4.5551,
+     4.4268,
+     28.804
+    ]
+   ],
+   "mass_kg_print": 0.000548,
+   "principal_moments_kg_m2_print": [
+    1.157798e-08,
+    1.361358e-08,
+    8.24215e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -5.26,
+     -4.823,
+     11.471
+    ],
+    [
+     4.546,
+     4.427,
+     28.8
+    ]
+   ],
+   "stl": "meshes/middle_ap.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.00272707,
+    0.99999628,
+    0.0,
+    -0.03794149,
+    -0.0,
+    0.0,
+    -1.0,
+    -0.05732086,
+    -0.99999628,
+    0.00272707,
+    0.0,
+    2.41259106,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.032,
+   "fusion_occurrence": "Middle-v2.2:1+M-AP-L:1"
+  },
+  "middle_ip": {
+   "body": "M-IP",
+   "material": "Steel",
+   "mass_kg": 0.0061712,
+   "volume_mm3": 786.145,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -0.4733,
+    -1.9143,
+    52.3186
+   ],
+   "principal_moments_kg_m2": [
+    3.37384e-07,
+    3.35988e-07,
+    4.5799e-08
+   ],
+   "principal_axes": [
+    [
+     0.751381,
+     -0.657668,
+     0.053856
+    ],
+    [
+     0.659837,
+     0.749638,
+     -0.051547
+    ],
+    [
+     -0.006472,
+     0.074267,
+     0.997217
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -4.9938,
+     -8.1732,
+     40.1136
+    ],
+    [
+     4.0769,
+     2.7794,
+     66.0991
+    ]
+   ],
+   "mass_kg_print": 0.0009748,
+   "principal_moments_kg_m2_print": [
+    5.329372e-08,
+    5.307329e-08,
+    7.23444e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -4.939,
+     -8.173,
+     40.124
+    ],
+    [
+     4.071,
+     2.779,
+     66.091
+    ]
+   ],
+   "stl": "meshes/middle_ip.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.00272707,
+    0.99999628,
+    0.0,
+    -0.03794149,
+    -0.0,
+    0.0,
+    -1.0,
+    -0.05732086,
+    -0.99999628,
+    0.00272707,
+    -0.0,
+    2.41259106,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.055,
+   "fusion_occurrence": "Middle-v2.2:1+M-IP:1"
+  },
+  "middle_pp": {
+   "body": "M-PP",
+   "material": "Steel",
+   "mass_kg": 0.0088405,
+   "volume_mm3": 1126.176,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -0.4429,
+    -1.7825,
+    32.2651
+   ],
+   "principal_moments_kg_m2": [
+    4.23471e-07,
+    4.30718e-07,
+    1.02273e-07
+   ],
+   "principal_axes": [
+    [
+     0.999907,
+     0.013628,
+     -0.000452
+    ],
+    [
+     -0.013528,
+     0.995642,
+     0.092276
+    ],
+    [
+     0.001708,
+     -0.092261,
+     0.995733
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -4.9444,
+     -8.1732,
+     19.1137
+    ],
+    [
+     4.1342,
+     4.4268,
+     47.9624
+    ]
+   ],
+   "mass_kg_print": 0.0013965,
+   "principal_moments_kg_m2_print": [
+    6.689216e-08,
+    6.803705e-08,
+    1.615515e-08
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -4.942,
+     -8.173,
+     19.119
+    ],
+    [
+     4.126,
+     4.426,
+     47.96
+    ]
+   ],
+   "stl": "meshes/middle_pp.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.00272707,
+    0.99999628,
+    0.0,
+    -0.03794149,
+    -0.0,
+    0.0,
+    -1.0,
+    -0.05732086,
+    -0.99999628,
+    0.00272707,
+    0.0,
+    2.41259106,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.008,
+   "fusion_occurrence": "Middle-v2.2:1+M-PP:1"
+  },
+  "pinky_ap": {
+   "body": "P-AP-L",
+   "material": "Steel",
+   "mass_kg": 0.0027802,
+   "volume_mm3": 354.17,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    21.459,
+    1.7273,
+    9.4045
+   ],
+   "principal_moments_kg_m2": [
+    4.8346e-08,
+    5.6255e-08,
+    3.6734e-08
+   ],
+   "principal_axes": [
+    [
+     0.918434,
+     0.168229,
+     -0.358019
+    ],
+    [
+     -0.237239,
+     0.958481,
+     -0.158214
+    ],
+    [
+     0.316539,
+     0.230245,
+     0.920212
+    ]
+   ],
+   "bbox_mm": [
+    [
+     14.0482,
+     -3.4451,
+     1.7122
+    ],
+    [
+     29.8485,
+     8.0548,
+     20.1276
+    ]
+   ],
+   "mass_kg_print": 0.0004392,
+   "principal_moments_kg_m2_print": [
+    7.63679e-09,
+    8.8862e-09,
+    5.80255e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     15.899,
+     -2.779,
+     2.369
+    ],
+    [
+     28.74,
+     7.523,
+     19.685
+    ]
+   ],
+   "stl": "meshes/pinky_ap.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    -0.3502242,
+    0.91722154,
+    0.18986221,
+    2.3334158,
+    -0.08185722,
+    0.17195304,
+    -0.9816983,
+    0.25004949,
+    -0.93308221,
+    -0.35935609,
+    0.01485909,
+    1.4550795,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 1.851,
+   "fusion_occurrence": "Pinkie-v2.2:1+P-AP-L:1"
+  },
+  "pinky_ip": {
+   "body": "P-IP",
+   "material": "Steel",
+   "mass_kg": 0.0046849,
+   "volume_mm3": 596.805,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    31.1502,
+    3.7829,
+    35.1797
+   ],
+   "principal_moments_kg_m2": [
+    1.96986e-07,
+    1.95537e-07,
+    3.1419e-08
+   ],
+   "principal_axes": [
+    [
+     0.90577,
+     -0.349663,
+     -0.239409
+    ],
+    [
+     0.276839,
+     0.915976,
+     -0.290427
+    ],
+    [
+     0.320845,
+     0.196783,
+     0.926464
+    ]
+   ],
+   "bbox_mm": [
+    [
+     22.7644,
+     -3.9931,
+     23.9257
+    ],
+    [
+     40.4228,
+     10.0782,
+     47.8574
+    ]
+   ],
+   "mass_kg_print": 0.00074,
+   "principal_moments_kg_m2_print": [
+    3.111625e-08,
+    3.08874e-08,
+    4.96297e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     24.163,
+     -2.57,
+     24.605
+    ],
+    [
+     37.375,
+     9.681,
+     46.918
+    ]
+   ],
+   "stl": "meshes/pinky_ip.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    -0.3502242,
+    0.91722154,
+    0.18986221,
+    2.3334158,
+    -0.08185722,
+    0.17195304,
+    -0.9816983,
+    0.25004949,
+    -0.93308221,
+    -0.35935609,
+    0.01485909,
+    1.4550795,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 3.048,
+   "fusion_occurrence": "Pinkie-v2.2:1+P-IP:1"
+  },
+  "pinky_pp": {
+   "body": "P-PP",
+   "material": "Steel",
+   "mass_kg": 0.0055737,
+   "volume_mm3": 710.031,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    25.5396,
+    2.1171,
+    20.0921
+   ],
+   "principal_moments_kg_m2": [
+    1.72316e-07,
+    1.78335e-07,
+    5.5985e-08
+   ],
+   "principal_axes": [
+    [
+     0.91202,
+     0.192403,
+     -0.362216
+    ],
+    [
+     -0.172939,
+     0.981193,
+     0.08575
+    ],
+    [
+     0.371902,
+     -0.015564,
+     0.928141
+    ]
+   ],
+   "bbox_mm": [
+    [
+     17.1406,
+     -5.3028,
+     8.9948
+    ],
+    [
+     35.2033,
+     8.9626,
+     33.9513
+    ]
+   ],
+   "mass_kg_print": 0.0008804,
+   "principal_moments_kg_m2_print": [
+    2.721938e-08,
+    2.817019e-08,
+    8.84347e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     18.639,
+     -3.775,
+     9.668
+    ],
+    [
+     33.966,
+     7.561,
+     33.605
+    ]
+   ],
+   "stl": "meshes/pinky_pp.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    -0.3502242,
+    0.91722154,
+    0.18986221,
+    2.3334158,
+    -0.08185722,
+    0.17195304,
+    -0.9816983,
+    0.25004949,
+    -0.93308221,
+    -0.35935609,
+    0.01485909,
+    1.4550795,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 1.528,
+   "fusion_occurrence": "Pinkie-v2.2:1+P-PP:1"
+  },
+  "ring_ap": {
+   "body": "M-AP-L",
+   "material": "Steel",
+   "mass_kg": 0.0034689,
+   "volume_mm3": 441.903,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    10.7373,
+    -0.3069,
+    15.0774
+   ],
+   "principal_moments_kg_m2": [
+    7.3296e-08,
+    8.6183e-08,
+    5.2178e-08
+   ],
+   "principal_axes": [
+    [
+     0.985544,
+     0.085987,
+     -0.145977
+    ],
+    [
+     -0.109083,
+     0.981329,
+     -0.158414
+    ],
+    [
+     0.12963,
+     0.172047,
+     0.976522
+    ]
+   ],
+   "bbox_mm": [
+    [
+     4.4078,
+     -4.8672,
+     7.2011
+    ],
+    [
+     17.3775,
+     5.4118,
+     25.7522
+    ]
+   ],
+   "mass_kg_print": 0.000548,
+   "principal_moments_kg_m2_print": [
+    1.157798e-08,
+    1.361358e-08,
+    8.24215e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     5.273,
+     -4.718,
+     7.481
+    ],
+    [
+     16.643,
+     5.243,
+     25.571
+    ]
+   ],
+   "stl": "meshes/ring_ap.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    -0.14466034,
+    0.98563546,
+    0.08715574,
+    1.15026429,
+    -0.01265614,
+    0.08623193,
+    -0.9961947,
+    -0.0050776,
+    -0.98940043,
+    -0.14521292,
+    -0.0,
+    2.04253773,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.865,
+   "fusion_occurrence": "Middle-v2.2:2+M-AP-L:1"
+  },
+  "ring_ip": {
+   "body": "M-IP",
+   "material": "Steel",
+   "mass_kg": 0.0061712,
+   "volume_mm3": 786.145,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    15.6811,
+    -1.0314,
+    48.3218
+   ],
+   "principal_moments_kg_m2": [
+    3.37384e-07,
+    3.35988e-07,
+    4.5799e-08
+   ],
+   "principal_axes": [
+    [
+     0.805543,
+     -0.589704,
+     -0.057874
+    ],
+    [
+     0.577166,
+     0.802997,
+     -0.148577
+    ],
+    [
+     0.134089,
+     0.086282,
+     0.987206
+    ]
+   ],
+   "bbox_mm": [
+    [
+     9.0896,
+     -7.8074,
+     35.6023
+    ],
+    [
+     22.6705,
+     4.2082,
+     62.5951
+    ]
+   ],
+   "mass_kg_print": 0.0009748,
+   "principal_moments_kg_m2_print": [
+    5.329372e-08,
+    5.307329e-08,
+    7.23444e-09
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     9.71,
+     -7.357,
+     35.886
+    ],
+    [
+     20.689,
+     4.048,
+     62.237
+    ]
+   ],
+   "stl": "meshes/ring_ip.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    -0.14466034,
+    0.98563546,
+    0.08715574,
+    1.15026429,
+    -0.01265614,
+    0.08623193,
+    -0.9961947,
+    -0.0050776,
+    -0.98940043,
+    -0.14521292,
+    -0.0,
+    2.04253773,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 1.982,
+   "fusion_occurrence": "Middle-v2.2:2+M-IP:1"
+  },
+  "ring_pp": {
+   "body": "M-PP",
+   "material": "Steel",
+   "mass_kg": 0.0088405,
+   "volume_mm3": 1126.176,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    12.7448,
+    -1.156,
+    28.4845
+   ],
+   "principal_moments_kg_m2": [
+    4.23471e-07,
+    4.30718e-07,
+    1.02273e-07
+   ],
+   "principal_axes": [
+    [
+     0.983891,
+     0.099759,
+     -0.148344
+    ],
+    [
+     -0.086508,
+     0.991876,
+     0.093262
+    ],
+    [
+     0.156443,
+     -0.078927,
+     0.984528
+    ]
+   ],
+   "bbox_mm": [
+    [
+     5.9082,
+     -8.0732,
+     14.8249
+    ],
+    [
+     20.0468,
+     5.6198,
+     44.6506
+    ]
+   ],
+   "mass_kg_print": 0.0013965,
+   "principal_moments_kg_m2_print": [
+    6.689216e-08,
+    6.803705e-08,
+    1.615515e-08
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     6.73,
+     -7.584,
+     15.108
+    ],
+    [
+     19.454,
+     5.15,
+     44.528
+    ]
+   ],
+   "stl": "meshes/ring_pp.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    -0.14466034,
+    0.98563546,
+    0.08715574,
+    1.15026429,
+    -0.01265614,
+    0.08623193,
+    -0.9961947,
+    -0.0050776,
+    -0.98940043,
+    -0.14521292,
+    -0.0,
+    2.04253773,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 0.822,
+   "fusion_occurrence": "Middle-v2.2:2+M-PP:1"
+  },
+  "thumb_ap": {
+   "body": "T-AP",
+   "material": "Steel",
+   "mass_kg": 0.0043625,
+   "volume_mm3": 555.735,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -11.918,
+    17.0722,
+    -7.0705
+   ],
+   "principal_moments_kg_m2": [
+    1.30529e-07,
+    6.1285e-08,
+    1.40841e-07
+   ],
+   "principal_axes": [
+    [
+     0.713786,
+     0.368705,
+     -0.595454
+    ],
+    [
+     -0.122756,
+     0.902909,
+     0.411931
+    ],
+    [
+     0.689521,
+     -0.220935,
+     0.689745
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -20.889,
+     5.9914,
+     -18.0008
+    ],
+    [
+     -4.242,
+     30.8478,
+     3.5996
+    ]
+   ],
+   "mass_kg_print": 0.0006891,
+   "principal_moments_kg_m2_print": [
+    2.061864e-08,
+    9.68073e-09,
+    2.224749e-08
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -18.987,
+     7.743,
+     -13.881
+    ],
+    [
+     -6.356,
+     29.394,
+     1.954
+    ]
+   ],
+   "stl": "meshes/thumb_ap.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.12631067,
+    -0.81065549,
+    -0.57173709,
+    -1.27272234,
+    -0.91209851,
+    -0.32151695,
+    0.25436815,
+    2.36425616,
+    -0.3900281,
+    0.48935113,
+    -0.78000869,
+    -0.40647128,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 4.12,
+   "fusion_occurrence": "Thumb-v2.2:1+T-AP:1"
+  },
+  "thumb_dp": {
+   "body": "T-DP",
+   "material": "Steel",
+   "mass_kg": 0.0046543,
+   "volume_mm3": 592.902,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -16.033,
+    43.1662,
+    3.2398
+   ],
+   "principal_moments_kg_m2": [
+    1.3773e-07,
+    3.5194e-08,
+    1.35661e-07
+   ],
+   "principal_axes": [
+    [
+     0.960479,
+     0.191328,
+     -0.202175
+    ],
+    [
+     -0.094039,
+     0.906655,
+     0.411259
+    ],
+    [
+     0.261988,
+     -0.375993,
+     0.888815
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -24.6245,
+     32.3142,
+     -7.3195
+    ],
+    [
+     -8.7369,
+     56.1834,
+     13.1692
+    ]
+   ],
+   "mass_kg_print": 0.0007352,
+   "principal_moments_kg_m2_print": [
+    2.175612e-08,
+    5.55932e-09,
+    2.142928e-08
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -20.993,
+     33.82,
+     -3.145
+    ],
+    [
+     -10.358,
+     53.381,
+     11.391
+    ]
+   ],
+   "stl": "meshes/thumb_dp.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.12631067,
+    -0.81065549,
+    -0.57173709,
+    -1.27272234,
+    -0.91209851,
+    -0.32151695,
+    0.25436815,
+    2.36425616,
+    -0.3900281,
+    0.48935113,
+    -0.78000869,
+    -0.40647128,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 4.175,
+   "fusion_occurrence": "Thumb-v2.2:1+T-DP:1"
+  },
+  "thumb_pp": {
+   "body": "T-PP",
+   "material": "Steel",
+   "mass_kg": 0.0067413,
+   "volume_mm3": 858.76,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -14.0693,
+    29.5676,
+    -2.4732
+   ],
+   "principal_moments_kg_m2": [
+    2.37235e-07,
+    7.7342e-08,
+    2.43272e-07
+   ],
+   "principal_axes": [
+    [
+     0.794665,
+     0.332256,
+     -0.508049
+    ],
+    [
+     -0.195816,
+     0.93248,
+     0.303542
+    ],
+    [
+     0.574599,
+     -0.14173,
+     0.80607
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -23.0815,
+     16.655,
+     -13.8525
+    ],
+    [
+     -5.7635,
+     45.0407,
+     9.5745
+    ]
+   ],
+   "mass_kg_print": 0.0010649,
+   "principal_moments_kg_m2_print": [
+    3.747401e-08,
+    1.221706e-08,
+    3.842775e-08
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -20.809,
+     18.325,
+     -9.556
+    ],
+    [
+     -7.879,
+     43.418,
+     6.955
+    ]
+   ],
+   "stl": "meshes/thumb_pp.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.12631067,
+    -0.81065549,
+    -0.57173709,
+    -1.27272234,
+    -0.91209851,
+    -0.32151695,
+    0.25436815,
+    2.36425616,
+    -0.3900281,
+    0.48935113,
+    -0.78000869,
+    -0.40647128,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 4.296,
+   "fusion_occurrence": "Thumb-v2.2:1+T-PP:1"
+  },
+  "thumb_tp": {
+   "body": "T-TP",
+   "material": "Steel",
+   "mass_kg": 0.0076063,
+   "volume_mm3": 968.953,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -11.5939,
+    7.3083,
+    -9.4106
+   ],
+   "principal_moments_kg_m2": [
+    2.31722e-07,
+    2.59389e-07,
+    1.37457e-07
+   ],
+   "principal_axes": [
+    [
+     0.819419,
+     -0.143109,
+     0.555043
+    ],
+    [
+     -0.130888,
+     0.896031,
+     0.424261
+    ],
+    [
+     -0.558051,
+     -0.420296,
+     0.715493
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -24.3724,
+     -2.2889,
+     -21.3202
+    ],
+    [
+     0.612,
+     18.7951,
+     3.3991
+    ]
+   ],
+   "mass_kg_print": 0.0012015,
+   "principal_moments_kg_m2_print": [
+    3.660328e-08,
+    4.097358e-08,
+    2.171295e-08
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -19.475,
+     -0.848,
+     -19.177
+    ],
+    [
+     -3.445,
+     15.773,
+     -0.77
+    ]
+   ],
+   "stl": "meshes/thumb_tp.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.12169091,
+    -0.81187185,
+    -0.57101262,
+    -1.26627777,
+    -0.91673847,
+    -0.31247022,
+    0.24890349,
+    2.3707289,
+    -0.38050218,
+    0.49317994,
+    -0.78229894,
+    -0.41975994,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "stl_vs_body_bbox_max_err_mm": 4.897,
+   "fusion_occurrence": "Thumb-v2.2:1+T-TP:1"
+  },
+  "wrist_adapter": {
+   "body": "Body1",
+   "material": "Steel",
+   "mass_kg": 1.663387,
+   "volume_mm3": 211896.438,
+   "density_kg_m3": 7850.0,
+   "com_mm": [
+    -0.0099,
+    0.9509,
+    29.7603
+   ],
+   "principal_moments_kg_m2": [
+    0.001767536393,
+    0.00203203574,
+    0.002408674175
+   ],
+   "principal_axes": [
+    [
+     0.999998,
+     0.001216,
+     -0.001681
+    ],
+    [
+     -0.001228,
+     0.999975,
+     -0.006927
+    ],
+    [
+     0.001672,
+     0.006929,
+     0.999975
+    ]
+   ],
+   "bbox_mm": [
+    [
+     -48.0,
+     -46.5,
+     0.0
+    ],
+    [
+     48.0,
+     46.5032,
+     94.625
+    ]
+   ],
+   "mass_kg_print": 0.2627516,
+   "principal_moments_kg_m2_print": [
+    0.00027920320096,
+    0.00032098398953,
+    0.00038047846846
+   ],
+   "print_density_kg_m3": 1240.0,
+   "stl_bbox_mm": [
+    [
+     -44.0,
+     -47.061,
+     -115.375
+    ],
+    [
+     49.003,
+     48.939,
+     -20.76
+    ]
+   ],
+   "stl": "meshes/wrist_adapter.stl",
+   "stl_frame": "hand frame (mm)",
+   "native_to_hand_matrix_cm": [
+    0.0,
+    1.0,
+    0,
+    0.25,
+    -1.0,
+    0.0,
+    0,
+    0.0939,
+    0,
+    0,
+    1,
+    -11.5375,
+    0,
+    0,
+    0,
+    1
+   ],
+   "stl_vs_body_bbox_max_err_mm": 115.385,
+   "note": "STL is in the hand frame. COM, principal axes and bbox_mm are in the adapter design frame; map them with native_to_hand_matrix_cm (4x4 row-major, translation in cm). Taken from the 2026-11-27 export (adapter unchanged there); the hand data is from 2026-12-07. Fusions latest WristAdapter_V2 (version 2, 10 mm shorter) is NOT used.",
+   "native_to_hand_rotation_deg_about_z": -90,
+   "native_to_hand_translation_mm": [
+    2.5,
+    0.939,
+    -115.375
+   ],
+   "adapter_ear_bore_native_mm": [
+    0.0,
+    0.0,
+    88.125
+   ],
+   "adapter_version": "WristAdapter_V2 version 1 (2026-11-27, 94.6 mm tall) - the adapter actually used"
+  }
+ }
+}

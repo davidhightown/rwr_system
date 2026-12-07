@@ -9,7 +9,8 @@
 # and calibration (23-27 Nov); the four abd signs and thumb_cmc's were flipped on 27 Nov, when the URDF showed that
 # positive abd is towards the thumb (the earlier checks assumed towards the pinky) and thumb_cmc closing.
 # Still to confirm on the hand: wrist (sign copied from the full-size hand).
-# joint_roms and neutral_position: measured in the Fusion model (task_x/baby_hand_model_export, 27 Nov), see there.
+# joint_roms and neutral_position: measured in the Fusion model (viz/models/orcahand_baby/fusion_export/2026-12-07;
+# the 27 Nov measurement differed by <= 0.06 deg, no recalibration needed).
 # motor_type and baudrate are auto-detected at connect; set them here to pin a driver
 port: auto
 # Below the full-size hand's 1200 mA for the small parts; 400 mA was too weak once the tendons were tightened
@@ -66,7 +67,7 @@ joint_ids:
 joint_to_motor_map:
   # motor: tendon pair (Nr. top / bottom spool)
   thumb_cmc: -17    # T-TP: flex 15 top / ext 14 bottom
-  thumb_abd: 4      # T-AP: L 17 top / R 20 bottom
+  thumb_abd: -4     # T-AP: L 17 top / R 20 bottom   (flipped 30 Nov: moved the wrong way after re-tensioning)
   thumb_mcp: -16    # T-PP: flex 16 top / ext 13 bottom
   thumb_dip: 5      # T-DP: flex 18 top / ext 19 bottom   (reversed on the hand: +5, seen 27 Nov)
   index_abd: -15    # I-AP: L 11 top / R 12 bottom
@@ -83,7 +84,7 @@ joint_to_motor_map:
   pinky_pip: -11    # P-DP: flex 5 top / ext 2 bottom
   wrist: -1
 # Measured in the Fusion model by collision sweep (each finger alone in the carpal, no safety margin;
-# task_x/baby_hand_model_export, 27 Nov). abd mirrored from the export, which counted towards the pinky as
+# fusion_export/2026-12-07). abd mirrored from the export, which counted towards the pinky as
 # positive. Calibration pins each joint's flex end stop to the upper value and scales by the span.
 joint_roms:
   wrist:
@@ -91,10 +92,10 @@ joint_roms:
   - 34.62
   thumb_cmc:
   - -46.29
-  - 33.34
+  - 33.33
   thumb_abd:
   - -20.12
-  - 56.62
+  - 56.63
   thumb_mcp:
   - -28.44
   - 104.0
@@ -112,7 +113,7 @@ joint_roms:
   - 101.19
   middle_abd:
   - -27.44
-  - 28.75
+  - 28.69
   middle_mcp:
   - -28.31
   - 103.69
@@ -120,7 +121,7 @@ joint_roms:
   - -16.5
   - 101.19
   ring_abd:
-  - -28.12
+  - -28.13
   - 26.0
   ring_mcp:
   - -28.31
@@ -129,7 +130,7 @@ joint_roms:
   - -16.5
   - 101.19
   pinky_abd:
-  - -28.12
+  - -28.13
   - 28.12
   pinky_mcp:
   - -30.44

@@ -21,7 +21,7 @@ index, middle, ring, pinky; AP = abduction (sideways), PP = proximal phalanx (kn
 | 1 | wrist | `wrist` | -1 |
 | 2 | I-DP | `index_pip` | 2 |
 | 3 | I-PP | `index_mcp` | -3 |
-| 4 | T-AP | `thumb_abd` | 4 |
+| 4 | T-AP | `thumb_abd` | -4 |
 | 5 | T-DP | `thumb_dip` | 5 |
 | 6 | M-AP | `middle_abd` | 6 |
 | 7 | R-AP | `ring_abd` | -7 |

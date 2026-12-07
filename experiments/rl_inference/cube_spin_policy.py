@@ -104,21 +104,22 @@ class HandGeometry(NamedTuple):
 
 
 # The baby hand (faive_lab tasks orca-baby-..., orca_baby_env_cfg.py): the same joint order and the same robot rotation
-# as ORCA v2, its own joint limits (the Fusion collision sweep, abduction towards the thumb positive), robot root at
+# as ORCA v2, its own joint limits (the Fusion collision sweep of 7 Dec 2026, model v2; v1 of 27 Nov differs by
+# <= 0.06 deg, negligible for v1 policies; abduction towards the thumb positive), robot root at
 # BABY_ROBOT_POS (0.0049, 0.1576, 0.0383) and every task length scaled by the palm ratio 0.5225 (goal 0.05 -> 0.0261 m).
 # Same stand and mount as ORCA v2, so MOUNT_IN_HAND, hand_T_camera() and axis_in_camera() hold for it too.
 BABY_JOINT_LIMITS_USD_DEG = {
     "wrist": (-57.44, 34.62),
     "index_abd": (-27.69, 28.12),
-    "middle_abd": (-27.44, 28.75),
-    "pinky_abd": (-28.12, 28.12),
-    "ring_abd": (-28.12, 26.0),
-    "thumb_cmc": (-46.29, 33.34),
+    "middle_abd": (-27.44, 28.69),
+    "pinky_abd": (-28.13, 28.12),
+    "ring_abd": (-28.13, 26.0),
+    "thumb_cmc": (-46.29, 33.33),
     "index_mcp": (-28.44, 104.0),
     "middle_mcp": (-28.31, 103.69),
     "pinky_mcp": (-30.44, 101.81),
     "ring_mcp": (-28.31, 103.69),
-    "thumb_abd": (-20.12, 56.62),
+    "thumb_abd": (-20.12, 56.63),
     "index_pip": (-16.5, 101.19),
     "middle_pip": (-16.5, 101.19),
     "pinky_pip": (-16.81, 98.31),

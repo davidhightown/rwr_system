@@ -56,24 +56,24 @@ gc_limits_lower : [
   -27.44,  # middle_abd
   -28.31,  # middle_mcp
   -16.5,  # middle_pip
-  -28.12,  # ring_abd
+  -28.13,  # ring_abd
   -28.31,  # ring_mcp
   -16.5,  # ring_pip
-  -28.12,  # pinky_abd
+  -28.13,  # pinky_abd
   -30.44,  # pinky_mcp
   -16.81,  # pinky_pip
 ]
 
 gc_limits_upper : [
   34.62,  # wrist
-  33.34,  # thumb_cmc
-  56.62,  # thumb_abd
+  33.33,  # thumb_cmc
+  56.63,  # thumb_abd
   104.0,  # thumb_mcp
   105.69,  # thumb_dip
   28.12,  # index_abd
   104.0,  # index_mcp
   101.19,  # index_pip
-  28.75,  # middle_abd
+  28.69,  # middle_abd
   103.69,  # middle_mcp
   101.19,  # middle_pip
   26.0,  # ring_abd
