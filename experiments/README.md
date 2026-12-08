@@ -140,6 +140,18 @@ The defaults (`0 -0.04 0.423`, `60 0 0`) are those of the extero evaluation setu
 4. Check: `ros2 run tf2_ros tf2_echo mount tag_frame` prints your x/y/z, and in RViz the hand model stands where the real hand is.
 
 
+### Rock-paper-scissors against the hand
+
+`experiments/rps/rps_game.py`: hold a thumbs-up to the laptop camera (a ring fills; hold it again for the next round), the hand counts 3-2-1 with its fingers the German way (thumb, index, middle; a big counter with it) and throws rock, paper or scissors at random. When it loses it slumps (the fingers fall one by one, the thumb drops, the wrist turns away, a sigh); when it wins it ripples its fingers and pumps a thumbs-up. The window (in the look of the demo dashboard, drawn at the window's own size, so it stays sharp in full screen) has three columns: you (the camera, mirrored, with your keypoints and gesture), the round (VS, the 3-2-1 countdown ring, GO!, who won and both throws) and the hand (the simulated URDF in the measured joint angles); the score is above, the instruction and the past rounds below. Your hand is detected with MediaPipe's Hand Landmarker (downloaded once to `~/.cache/rwr_rps`).
+
+```bash
+python experiments/rps/rps_game.py --sim           # without the hand: only the simulated hand moves
+python experiments/rps/rps_game.py                 # the hand (starts the hand controller); palm to the side, thumb up
+python experiments/rps/rps_game.py --palm down     # the hand lies palm down (or up; sets the view and the sad wrist)
+```
+
+Sticky pads inside the hand: fingertips and thumb never come within 7 mm (+1.5 mm margin) of the palm, and the thumb never comes within that distance of the fingers. The game checks this on the hand's meshes for every pose and every move before the hand moves (`experiments/rps/clearance.py`, `motions.py`), and does not start if one comes too close. The first start takes ~1 min for the check, later ones use the cached result. Keys: Q quit, R reset the score, F full screen.
+
 ### Troubleshooting
 
 **Camera**
