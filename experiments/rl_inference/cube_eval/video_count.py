@@ -37,7 +37,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from cube_eval import wandb_results  # noqa: E402
 
-DROP_S = 0.5          # s without the cube in the hand: a drop
+DROP_S = 0.7          # s without the cube in the hand: a drop (putting it back by hand takes 0.8 s or more)
 HELD_MIN_S = 0.3      # s in the hand before it counts as held (again)
 MARK = "Counted from the video"  # a W&B note with this text has been counted already
 DIRECTIONS = 6        # bins of edge direction

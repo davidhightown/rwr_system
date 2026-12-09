@@ -19,12 +19,12 @@ def span(*spans):
 
 
 def test_drop_taken_by_hand_and_lost_track():
-    in_hand = ~span((10, 12), (30, 30.3), (40, 43))
+    in_hand = ~span((10, 12), (30, 30.6), (40, 43))
     covered = span((11, 12.2), (39.8, 43.2))  # hand puts the cube back; hand takes the cube out
     held, drops, handled = find_events(T, in_hand, covered)
     assert np.allclose(drops, [10], atol=0.2)
     assert np.allclose(handled, [40], atol=0.2)
-    assert held[(T > 29) & (T < 32)].all()  # 0.3 s without the track is no drop
+    assert held[(T > 29) & (T < 32)].all()  # 0.6 s without the track is no drop
 
 
 def test_drop_at_the_end_counts():
