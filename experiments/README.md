@@ -94,6 +94,12 @@ Without policy files (or with `--auto`) the script evaluates the `*_policy.pt` f
 
 A warning sign in a row: `tracked_fraction` well below 1, a `rejected_share` above about 0.1, or `gap_s` (the time in stretches of more than 0.6 s without a usable detection) above a few seconds. The turns are then less certain. On a Mac the detector reaches about 5 poses per second, which is enough up to about 3 rad/s; with an NVIDIA GPU it is faster.
 
+**Turns and drops from the video.** For a cube without painted faces (one half grey, one half black), which the live detector cannot track, `cube_eval/video_count.py` fits a 3D model of the cube to every frame of `video.mp4`:
+```bash
+python experiments/rl_inference/cube_eval/video_count.py logs/real_eval/<run folder> [more runs] [--wandb]
+```
+It writes `video_count.json` (turns, turns per minute, drops with their times, time held, and warnings such as drops that may be your own hand), `video_count_track.csv` and `video_count_check.png` (look at it: the fitted cube once per second and every drop) into the run folder. `--wandb` adds the result to the notes and the summary (`video_count/*`) of the run on W&B; an earlier count stays unless `--force` is given. It needs an NVIDIA GPU (a few minutes per run) and the camera where `--palm` and `--distance` expect the cube.
+
 `--mock` runs the whole flow without hardware (a drawn cube and a fake hand; `--mock-drop-after 5` makes the cube fall once). `python -m pytest tests/test_cube_eval.py` tests the turn counting, the drop detection, the temperature rule and what goes to W&B (without W&B).
 
 The hand controller publishes the motors' health in joint order: `/right/hand/motor_current` (mA, with every joint state), and once per second `/right/hand/motor_temperature` (°C), `/right/hand/motor_voltage` (V) and `/right/hand/motor_status` (the servos' status bytes: 0x01 input voltage, 0x02 angle sensor, 0x04 overheating, 0x08 overcurrent, 0x20 overload).
