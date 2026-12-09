@@ -1,0 +1,80 @@
+# Tensioning v3 and lower calibration current for the baby hand (9 Dec 2026)
+
+## Why
+
+We ran `tensioning_v2.py --hand baby` and then calibration twice. Both times the result was the same:
+- The tendons ended up slacker than before.
+- The motors and spools were pulled towards the top of the tower and are now tilted sideways.
+
+`tensioning_v2.py` uses orca_core's `run_tension`. Before it holds the motors, it winds every finger motor at the same time: first in one direction until the motor stalls, then in the other. It winds with `calibration_current`, which was 800 mA. Each direction runs until the motors stall or for up to 20 s.
+
+The tendon force is the motor torque divided by the spool radius. The baby hand's spools are 8.2 mm in diameter, against 18 mm on the official ORCA v2. So the same current pulls about 18 / 8.2 = 2.2 times harder on a tendon. On the baby hand, 800 mA pulled about 1.8 times as hard as the official ORCA's 900 mA, and that force acted on all 16 finger motors at the same time.
+
+## Scaling rule
+
+Each current is scaled so that a tendon gets the same force as on the official ORCA v2:
+
+    current = ORCA v2 current x spool_diameter_mm / 18 mm = ORCA v2 current x 0.456   (baby hand)
+
+orca_core's default for Feetech motors is 900 mA, both for holding (`max_current`) and for calibration (`calibration_current`). Scaled: 900 x 0.456 = 410 mA.
+
+This assumes the motor torque is proportional to the current. That holds only approximately, and the small joints also have a different amount of friction. Treat 410 mA as a starting point, not as a measured value.
+
+## Changes
+
+| File | Change | Before | After |
+|---|---|---|---|
+| `src/hand_control/orca/tensioning_v3.py` | New script. It calls `hand.tension(move_motors=False)`: no winding, only holding. | (v2: winds both ways, then holds) | holds only |
+| `src/hand_control/orca/tensioning_v3.py` | Holding current = 900 mA x `spool_diameter_mm` / 18 mm, limited to `safety_max_current_ma`. `--hold-current` overrides it for one run. | v2 baby: 900 mA (`max_current`) | **410 mA** |
+| `configs/orcahand_baby/right/config.yaml` | New key `spool_diameter_mm`. rwr_system reads it; orca_core ignores it. Configs without the key count as 18 mm. | – | `8.2` |
+| `configs/orcahand_baby/right/config.yaml` | `calibration_current`: drives every joint, the wrist included, into its end stops. It is also v2's winding current. | 800 mA | **410 mA** |
+| `configs/orcahand_baby/right/config.yaml` | `calibration_retry_current`: re-drives a joint that stopped short, at 1.5 x `calibration_current` (orca_core's own rule). It must stay above `calibration_current`. | 900 mA | **615 mA** |
+| `configs/orcahand_baby/right/config.yaml` | New key `wrist_calibration_current`. The wrist motor has the **original 18 mm spool**, and its wrist-side gear is 0.74x the original radius. Before this, the wrist used the fingers' 410 mA, which gave 46 % of the ORCA's tendon force and 34 % of its wrist torque. It stopped after 16–18° of motor travel in both runs of 9 Dec. 900 mA restores the ORCA's tendon force on the same spool. The original wrist torque would take 900 / 0.74 = 1216 mA, which is above `safety_max_current_ma`. `calibration_current_ma:=` doesn't change this value. | 410 mA (followed `calibration_current`) | **900 mA** |
+| `configs/orcahand_baby/right/config.yaml` | `max_current`: the operating current-limit of every motor except the wrist. Scaled to the spools like the others, as agreed with the team on 9 Dec. It's the current used by the controller, policies, demos and evaluations, unless they override it. | 900 mA | **410 mA** |
+| `configs/orcahand_baby/right/config.yaml` | New key `wrist_max_current`: the wrist motor's own operating current-limit. orca_core has only one `max_current` for all motors, so rwr_system's hand controller writes this one to the wrist afterwards. It's limited to `safety_max_current_ma`. | 900 mA (as `max_current`) | **900 mA** |
+| `configs/orcahand_baby/right/config.yaml` | `wrist_max_current` and `wrist_calibration_current` raised by 100 mA after the slider check, a small step of about +11 % force. The ceiling stays at `safety_max_current_ma` 1200 mA. | 900 mA | **1000 mA** |
+| `configs/orcahand_baby/right/config.yaml` | `joint_to_motor_map`: the signs of the four finger abductions flipped. In the slider check they moved opposite to the sliders. This restores the signs from before 27 Nov. `thumb_abd` is unchanged. The abductions need a new calibration afterwards. | index −15, middle 6, ring −7, pinky 12 | **index 15, middle −6, ring 7, pinky −12** |
+| `src/hand_control/orca/hand_controller_v2.py` | Reads `wrist_max_current`. After `init_joints`, which writes one `max_current` to every motor, the new `_set_max_currents` writes a list with one value per motor: the finger current (`max_current_ma` or `max_current`) on every motor and `wrist_max_current` on the wrist. A `max_current_ma` override, for example a demo yaml's `max_current`, now only changes the fingers when `wrist_max_current` is set. Without the key, nothing changes: every motor gets one value, as before. | | |
+| `src/hand_control/hand_control_node.py` | The start-up log line also shows the wrist's current. | | |
+| `experiments/cfgs/demo_baby.yaml`, `README.md` (demo `max_current`) | The comments say that `max_current` is the fingers' limit and that the wrist keeps `wrist_max_current`. | | |
+| `src/hand_control/README.md`, `README.md` | Point to `tensioning_v3.py` for the baby hand and link to this file. | v2 | v3 |
+
+## Unchanged, on purpose
+
+- **`tensioning_v2.py`** is unchanged, so it still works for the full-size ORCA v2 hand. On the baby hand it now winds at 410 mA, because it reads the lowered `calibration_current`.
+- **`max_current`**: at first this file left it unchanged. It was later lowered to 410 mA for the fingers, with the wrist kept at 900 mA (see the table above), as agreed with the team. Policies trained or tuned at 900 mA may behave differently at 410 mA. The simulation isn't fit to either value.
+- **Scripts that use orca_core directly** (`chirp.py`, `chirp_all.py`, `motor_check.py`) don't go through the hand controller, so they don't read `wrist_max_current`.
+  - `chirp.py` and `chirp_all.py` drive every motor, the wrist included, at `max_current`, which is now 410 mA.
+  - `motor_check.py` uses its own `--current` (700 mA by default) on the motor it checks.
+- **`safety_max_current_ma: 1200`** is unchanged. It is the ceiling for every current a script sets, and v3's holding current is limited to it too.
+- **The full-size `orcahand_v2` config** is unchanged. It has no `spool_diameter_mm`, so v3 counts it as 18 mm and holds at 900 mA. That is orca_core's default, below the 1200 mA that v2 used.
+
+## How to use it
+
+1. Straighten the tilted motors and spools, and check the mounts before you tension again.
+2. Run `python src/hand_control/orca/tensioning_v3.py --hand baby`. Turn each top spool clockwise with the ratchet until the tendon feels firm. Press Ctrl+C when you're done.
+3. Calibrate: `ros2 launch hand_control orcahand_v2_controller_launch.yaml hand:=baby calibrate:=true calibrate_wrist:=true`.
+   - Rebuild first if `install/` doesn't symlink the config: `colcon build --symlink-install --packages-select hand_control`.
+4. If a joint stops short of its end stop (a short-travel warning, or its travel far below that of similar joints):
+   - First check that its tendon isn't over-tensioned.
+   - Then try a higher current for one run: `calibration_current_ma:=500`, then 600.
+   - Record the value that works here and in `config.yaml`.
+
+## Calibration runs of 9 Dec (WSL, usbip)
+
+Runs 1 and 2 used `calibration_current` 410 mA, and the wrist also ran at 410 mA. Before the second run, `tensioning_v3.py` was used.
+
+| Run | Problems |
+|---|---|
+| 1 | `ring_mcp` stopped at 15° (the other MCPs reached about 120°). The wrist reached 16°. Motor 5 (`thumb_dip`) failed its zero reset (`result=-6`, RX timeout). |
+| 2 | `ring_mcp` reached 131°. `pinky_mcp` stopped at 56°. The wrist reached 18°. Motors 2, 3, 8 and 12 failed their zero reset. Their travels in `calibration.yaml` are run 1's values carried over, identical to 0.01°, not new measurements. |
+
+| 3 | Fingers at 410 mA, **wrist at 900 mA** (`wrist_calibration_current`), and `max_current` set to 410 mA for the fingers and 900 mA for the wrist. `calibration.yaml` was deleted first. **All 17 joints calibrated. No zero resets failed and no sync reads failed.** Wrist 98.3° (before: 16–18°). MCPs 129 / 124 / 142 / 116°. PIPs 145 / 107 / 122 / 94° (a wide spread, to check with the sliders). Abductions 52 / 40 / 48 / 56°. Thumb cmc 81°, abd 45°, mcp 132°, dip 112°. |
+
+A read-only link test after run 2 (510 pings and 300 full-hand sync reads, with the hand idle) lost no packets. The slowest reply took 28 ms, against the SDK's 50 ms timeout. So the zero-reset timeouts only happen under calibration load, and their cause is still open: power under load, the EEPROM write behind the command, or usbip under heavy traffic. Delete `calibration.yaml` before each run, so that motors that fail show up as missing instead of keeping old values.
+
+## Results
+
+| Date | Hold current | Calibration current | Tendons after | Motors and spools | Notes |
+|---|---|---|---|---|---|
+| | | | | | |

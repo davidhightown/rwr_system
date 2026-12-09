@@ -43,6 +43,14 @@ class OrcaHandV2:
                       f"using {int(ceiling)}")
                 calibration_current_ma = int(ceiling)
         self.calibration_current_ma = None if calibration_current_ma is None else int(calibration_current_ma)
+        # wrist_max_current (config.yaml, read by rwr_system, not orca_core): the wrist motor's own goal-current limit;
+        # max_current (or max_current_ma) is then every other motor's. The baby hand's wrist has the original 18 mm
+        # spool, its fingers 8.2 mm ones. None: the wrist gets what the fingers get. Limited like max_current_ma.
+        wrist_max = self._config_yaml.get("wrist_max_current")
+        if wrist_max is not None and ceiling is not None and int(wrist_max) > int(ceiling):
+            print(f"wrist_max_current {int(wrist_max)} is above this hand's safety_max_current_ma: using {int(ceiling)}")
+            wrist_max = int(ceiling)
+        self.wrist_max_current_ma = None if wrist_max is None else int(wrist_max)
         config = self._hand.config
         self.joint_ids = list(config.joint_ids)
         self.num_motors = len(self.joint_ids)
@@ -82,14 +90,24 @@ class OrcaHandV2:
             self._hand.init_joints(force_calibrate=calibrate, move_to_neutral=initialize)
         finally:
             self._hand.config = config
-        if self.calibration_current_ma is not None:
-            self._hand.set_max_current(config.max_current)
         # The same servo acceleration ramp as the chirp recordings the sim was fit to (init_joints writes orca_core's own).
         self.servo_profile = servo_profile.apply(self._hand, self._config_yaml)
-        if self.max_current_ma is not None:  # clamped by orca_core to each motor's hardware ceiling
-            self._hand.set_max_current(self.max_current_ma)
+        # orca_core's init_joints (and its calibration) writes one max_current to every motor: write this run's
+        # (max_current_ma, else the config's), with the wrist's own wrist_max_current. Clamped by orca_core to each
+        # motor's hardware ceiling.
+        self._set_max_currents(config.max_current if self.max_current_ma is None else self.max_current_ma)
         if compliant_test_mode:
             self.disable_torque()
+
+    def _set_max_currents(self, fingers_ma):
+        """Every motor's goal-current limit: fingers_ma, and wrist_max_current on the wrist motor when the config sets it."""
+        if self.wrist_max_current_ma is None:
+            self._hand.set_max_current(fingers_ma)
+            return
+        config = self._hand.config
+        wrist_motor = abs(config.joint_to_motor_map["wrist"])
+        self._hand.set_max_current([self.wrist_max_current_ma if motor == wrist_motor else float(fingers_ma)
+                                    for motor in config.motor_ids])
 
     def set_joint_pos_array(self, joint_pos_deg):
         """Command joint positions in joint_ids order, in degrees (clamped to the ROMs by orca_core)."""

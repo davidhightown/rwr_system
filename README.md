@@ -117,7 +117,7 @@ Make sure that the servo wiring is correct before you connect the power: the ser
 1. **Tension the tendons.** The motors wind the tendons taut and then hold them under current. With the 3D-printed ratchet, turn the top spool of each servo clockwise until the tendon feels firm, and no further: too much tension makes joints stall before their end stops in calibration. Press Ctrl+C when done:
    ```bash
        python src/hand_control/orca/tensioning_v2.py
-       python src/hand_control/orca/tensioning_v2.py --hand baby   # the baby hand
+       python src/hand_control/orca/tensioning_v3.py --hand baby   # the baby hand: no winding, see the baby hand section
    ```
    ```
    `Motor ID N has not been fully calibrated` for all motors is normal here: this script reads the source config folder, and the calibration is in `install/`. Tensioning does not use it.
@@ -318,7 +318,7 @@ optional:
 - `use_camera` (proprio): `false` without the camera (the dashboard shows the perceived state, the hand as measured); `true` if the camera may be plugged in: the camera view, the cube's turns and a video as in extero, without the perceived state (the policy still gets no cube pose).
 - `model`: the policy file; `action_alpha` must be its training value (its `.json`).
 - `servo_acc`: the servo ramp (raw ACC register, 0 = no ramp, max 254; `null`: `config.yaml`'s). Passed to the hand controller as the ROS parameter `hand_controller/servo_acceleration_raw`, which overrides `servo_acceleration_raw` of `config.yaml` for that session (`eval_policies.py` has the same as `--servo-acc`).
-- `max_current` (every section): the goal-current limit of every motor in mA (orca_core clamps it to each motor's ceiling); `null`: `config.yaml`'s `max_current` (`default`: 900 mA). Passed to the hand controller as the ROS parameter `hand_controller/max_current_ma`, written after `init_joints` for that session only.
+- `max_current` (every section): the goal-current limit of every motor in mA (orca_core clamps it to each motor's ceiling); `null`: `config.yaml`'s `max_current` (`default`: 900 mA). Passed to the hand controller as the ROS parameter `hand_controller/max_current_ma`, written after `init_joints` for that session only. A hand whose `config.yaml` sets `wrist_max_current` (the baby hand: 1000 mA; its fingers' `max_current` is 410 mA) keeps that on the wrist motor, and `max_current` applies to the other motors.
 - `speed`: commanded spin speed in rad/s (sign = direction); in `axes` one for all axes or one per axis (`{x: 1.0, y: 1.0, z: 1.5}`), `null`: the top of the model's training range about each axis.
 - `direction` (`axes`): `1` or `-1`, the sign of the spin about every axis, or one per axis (`{x: 1, y: -1, z: 1}`); it overrides the sign of `speed` (+ = counter-clockwise looking down the axis, right-hand rule). The policy's `.json` records only the speed range, not whether it was trained in both directions: rehearse a reversed axis with `--mock` and once on the hand before the demo.
 - `duration_s`, `repeats`: policy time per run and runs per demo (`axes`: one run per entry of `axes` instead).
@@ -367,7 +367,7 @@ new model and config are installed: `colcon build --symlink-install --packages-s
 
 | Task | Command / file |
 |---|---|
-| Tension the tendons | `python src/hand_control/orca/tensioning_v2.py --hand baby` |
+| Tension the tendons | `python src/hand_control/orca/tensioning_v3.py --hand baby` (no winding, holds at 410 mA; see [the changes](src/hand_control/orca/TENSIONING_V3_CHANGES.md)) |
 | Check the motor map and signs | `python src/hand_control/orca/motor_check.py --hand baby` |
 | Calibrate | `ros2 launch hand_control orcahand_v2_controller_launch.yaml hand:=baby calibrate:=true calibrate_wrist:=true` |
 | Move the joints in RViz | `ros2 launch experiments orcahand_v2_joint_gui.launch.py hand:=baby` (`hand_controller:=false`: only the model, no hand needed) |

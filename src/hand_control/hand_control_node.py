@@ -86,7 +86,9 @@ class HandControllerNode(Node):
                 "the sim's ORCA_V2_SERVO_ACCEL must come from chirps recorded with the same value")
             self.get_logger().info(
                 "Max current " + (f"{self._hc.max_current_ma} mA" if getattr(self._hc, "max_current_ma", None) is not None
-                                  else "from config.yaml") + " (goal-current limit of every motor)")
+                                  else "from config.yaml") + " (goal-current limit of every motor"
+                + (f"; the wrist's: {self._hc.wrist_max_current_ma} mA, config.yaml's wrist_max_current)"
+                   if getattr(self._hc, "wrist_max_current_ma", None) is not None else ")"))
             self._orca_timer = self.create_timer(
                 0.01, # seconds
                 self.orca_v2_control_cb,  # callback
