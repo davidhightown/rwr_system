@@ -123,6 +123,7 @@ HAND = hands.DEFAULT_HAND  # --hand: also the policies' training hand (cube_spin
 HAND_NODE = REPO / "src/hand_control/hand_control_node.py"
 MOCK_HAND_NODE = HERE / "cube_eval/mock_hand_node.py"
 WANDB_RESULTS = HERE / "cube_eval/wandb_results.py"
+BABY_PROJECT = "baby_real_hand_eval"  # W&B project of the baby hand's evaluations (--hand baby)
 POLICY_HZ = 20.0
 COUNTDOWN_S = 3.0
 STALE_JOINTS_S = 2.0
@@ -621,7 +622,8 @@ class Evaluation:
                 if self.hand.joints_age() > STALE_JOINTS_S:
                     raise RuntimeError("the hand controller stopped sending joint positions")
                 now = time.time()
-                forced = forced or (self.key() == " " and (home is not None or self.pose_age() < 1.0))
+                forced = forced or (self.key() == " " and (home is not None or self.pose_age() < 1.0
+                                                           or self.args.no_tracking))
                 temps = self.hand.temperatures()
                 cool = temps is not None and self.thermal.ready(temps, remaining)
                 too_warm = cool and cold_start and np.nanmax(temps) > wandb_results.MAX_START_C
@@ -629,7 +631,7 @@ class Evaluation:
                 if rest is not None and home is not None and home_radius and lateral_offset(rest, home) > home_radius:
                     rest = None
                 if forced and rest is None:
-                    rest = home if home is not None else self.pose[1]
+                    rest = home if home is not None else self.pose[1] if self.pose is not None else np.zeros(3)
                 if not cool:
                     countdown_from = None
                     if temps is None:
@@ -757,7 +759,8 @@ class Evaluation:
                     run.pause_heat_s += time.time() - t_pause
                     self.status.update(record_on=True, banner=None)
                     # with the torque off the cube may have slipped out: then go on as after a drop
-                    if self.pose_age() < 1.0 and lateral_offset(self.pose[1], run.home) <= a.drop_dist:
+                    if a.no_tracking or (self.pose_age() < 1.0
+                                         and lateral_offset(self.pose[1], run.home) <= a.drop_dist):
                         continue
                     reason, t_pause = "dropped", time.time()
                 run.drops += 1
@@ -1216,6 +1219,9 @@ def parse_args(argv=None):
     p.add_argument("--home-radius", type=float, default=0.04, help="After a drop the cube must lie this close to "
                    "where it rested before (m); space overrides.")
     p.add_argument("--max-drops", type=int, default=2, help="End the run after more drops than this.")
+    p.add_argument("--no-tracking", action="store_true", help="For a cube the detector does not see (e.g. "
+                   "unpainted): space starts without a detection, no drop detection (every run lasts --duration), "
+                   "and the note says the turns are to be counted from the video.")
     p.add_argument("--cube-edge", type=float, help="Edge length of the cube (m); default: --hand's (0.045 for v2).")
     p.add_argument("--exposure-us", type=int, default=5000, help="Camera exposure time; 0 = automatic (blurs a "
                    "turning cube).")
@@ -1248,15 +1254,15 @@ def parse_args(argv=None):
                    "models in --models-dir (*_policy.pt) that have no run on W&B yet (no run of the same file or the "
                    "same model name), then after Enter evaluate them in alphabetical order. Implies --wandb.")
     p.add_argument("--dry-run", action="store_true", help="With --auto: only list, start nothing.")
-    p.add_argument("--models-dir", type=Path, default=REPO / "models_proprio", help="Where --auto and model names look "
-                   "for models (download_policies.py fills it from W&B).")
+    p.add_argument("--models-dir", type=Path, default=None, help="Where --auto and model names look for models "
+                   "(download_policies.py fills it from W&B); default models_proprio/, with --hand baby models_baby/.")
     p.add_argument("--upload", nargs="+", type=Path, metavar="RUN_DIR", help="Only upload these saved run folders to "
                    "W&B (e.g. after a failed upload); runs already there are skipped.")
     p.add_argument("--wandb-video", action=argparse.BooleanOptionalAction, default=True,
                    help="Also upload video.mp4 as a playable W&B video (eval/video, about 25 MB per run); with "
                    "--upload, also to runs already on W&B without it.")
     p.add_argument("--wandb-entity", default=wandb_results.ENTITY, help=argparse.SUPPRESS)
-    p.add_argument("--wandb-project", default=wandb_results.PROJECT, help=argparse.SUPPRESS)
+    p.add_argument("--wandb-project", default=None, help=argparse.SUPPRESS)  # default: per --hand, see BABY_PROJECT
     p.add_argument("--mock", action="store_true", help="No hardware: a drawn cube and a fake hand.")
     p.add_argument("--mock-drop-after", type=float, help="With --mock: the cube falls once after this many seconds.")
     p.add_argument("--mock-heat-rate", type=float, default=0.1, help="With --mock: heating of the fake motors.")
@@ -1267,6 +1273,14 @@ def parse_args(argv=None):
     if args.dry_run and not args.auto:
         p.error("--dry-run goes with --auto")
     args.wandb = args.wandb or args.auto
+    if args.no_tracking:  # nothing ends or pauses a run for the cube; turns counted later from video.mp4
+        args.drop_dist, args.lost_timeout = float("inf"), float("inf")
+        flag = "[no tracking: turns and drops to be counted from the video]"
+        args.note = f"{args.note} {flag}" if args.note else flag
+    if args.wandb_project is None:  # the baby hand's results go to their own project
+        args.wandb_project = BABY_PROJECT if args.hand == "baby" else wandb_results.PROJECT
+    if args.models_dir is None:
+        args.models_dir = REPO / ("models_baby" if args.hand == "baby" else "models_proprio")
     args.policies = [model_file(f, args.models_dir) for f in args.policies]
     missing = [str(d) for d in args.upload or [] if not (d / "meta.json").is_file()]
     if missing:

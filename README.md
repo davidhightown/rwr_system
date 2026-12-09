@@ -383,7 +383,10 @@ Where the baby hand is defined:
 The policies come from faive_lab's `orca-baby-...` tasks. A run trained locally (not on W&B) is added to `models_baby/`
 with its training info (the action alpha it must run at) by
 `python experiments/rl_inference/import_local_policy.py <rwr_faive_lab>/logs/rsl_rl/orca_baby_repose/<run> --name <name>`
-(add `--action-alpha 0.5` for an alpha-ramp run); then `eval_policies.py --hand baby --models-dir models_baby <name>`.
+(add `--action-alpha 0.5` for an alpha-ramp run); then `eval_policies.py --hand baby <name>`.
+Policies on W&B (`rwr-skin/orca_baby`) come with `download_policies.py --only baby`. The evaluations are uploaded to
+`rwr-skin/baby_real_hand_eval`. `--no-tracking` evaluates with a cube the camera does not detect (e.g. unpainted): drops
+are not detected, and the turns are counted from the video.
 Set the servo setting the policy was trained with in the baby config (`servo_acceleration_raw`: 150 for ibex_aramp05,
 0 for rooster_acc0chirp). Not adapted yet: teleoperation and retargeting (the
 retargeter's hand-model adjustments need tuning for the smaller hand).

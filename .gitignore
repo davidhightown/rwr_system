@@ -11,3 +11,5 @@ models_extero/
 # policies trained locally, added with experiments/rl_inference/import_local_policy.py
 models_baby/
 logs/
+# crash dumps of the OAK-D camera library
+.cache/

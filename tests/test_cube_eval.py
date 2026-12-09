@@ -1,5 +1,6 @@
 """Offline tests of the real-hand evaluation's parts without ROS, camera or hand."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -508,6 +509,19 @@ def test_history_is_per_term_oldest_first_and_filled_by_the_first_value(tmp_path
     student = CubeSpinPolicy(linear_policy(tmp_path / "s.pt", 740), list(JOINT_LIMITS_USD_DEG), use_cube_pose=None)
     obs = student.step(q(0.1), zero)[1]
     assert obs[340:400].reshape(10, 6) == pytest.approx(np.tile([0, 0, -0.05, 0, 0, 1.0], (10, 1)))
+
+
+def test_delta_actions_move_the_last_target_by_at_most_max_step(tmp_path):
+    from cube_spin_policy import JOINT_LIMITS_USD_DEG, CubeSpinPolicy
+    path, joints, q = linear_policy(tmp_path / "d.pt", 74), list(JOINT_LIMITS_USD_DEG), np.zeros(17)
+    assert CubeSpinPolicy(path, joints).delta_max_step is None  # no .json: targets through the moving average
+    (tmp_path / "d.json").write_text(json.dumps(dict(training=dict(action_max_step=0.15))))
+    policy = CubeSpinPolicy(path, joints)
+    policy.step(q, q)
+    last = policy.last_joint_cmd_usd.copy()
+    _, _, action, target = policy.step(q, q)
+    expected = np.clip(last + np.clip(action, -1, 1) * 0.15, policy.limits_usd[:, 0], policy.limits_usd[:, 1])
+    assert np.allclose(target, expected) and np.abs(target - last).max() <= 0.15 + 1e-6
 
 
 def test_the_memory_of_a_recurrent_policy_is_cleared_at_every_reset(tmp_path):

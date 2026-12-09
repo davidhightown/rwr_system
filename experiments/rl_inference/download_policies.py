@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Download the exported policies on W&B that are not yet in the models folders.
 
-    python experiments/rl_inference/download_policies.py                 # both projects
+    python experiments/rl_inference/download_policies.py                 # all projects
     python experiments/rl_inference/download_policies.py --dry-run       # only list what is new
-    python experiments/rl_inference/download_policies.py --only proprio  # one project
+    python experiments/rl_inference/download_policies.py --only proprio  # one project (proprio, extero, optional, baby)
     python experiments/rl_inference/download_policies.py --update-info   # add the training info to older .json files
 
 Training logs every exported policy as a W&B artifact of type "model": in rwr-skin/orca_proprio (proprioceptive task,
-saved to models_proprio/), rwr-skin/orca_extero (saved to models_extero/) and rwr-skin/orca_optional (optional tasks,
-saved to models_proprio/). The artifact is "policy-<run folder>"
-(e.g. policy-2026-11-11_12-51-32_walrus), or "<name>-policy" for older runs; when a model has both, the first is taken.
+saved to models_proprio/), rwr-skin/orca_extero (saved to models_extero/), rwr-skin/orca_optional (optional tasks,
+saved to models_proprio/) and rwr-skin/orca_baby (the baby hand, saved to models_baby/). The artifact is
+"policy-<run folder>" (e.g. policy-2026-11-11_12-51-32_walrus), or "<name>-policy" for older runs; when a model has
+both, the first is taken.
 
 A model is saved as <models folder>/<name>_policy.pt, the name eval_policies.py and W&B use for it, with
 <name>_policy.json next to it (the artifact, its version and its metadata: training run, checkpoint, commit, and under
@@ -38,7 +39,9 @@ from cube_eval.wandb_results import ENTITY, retry  # noqa: E402
 
 # orca_optional: the optional tasks (e.g. paca_allaxes, all axes without the cube pose)
 PROJECTS = {"proprio": ("orca_proprio", "models_proprio"), "extero": ("orca_extero", "models_extero"),
-            "optional": ("orca_optional", "models_proprio")}
+            "optional": ("orca_optional", "models_proprio"),
+            # the baby hand (task x): the steady tasks of 7 Dec 2026 on, rwr-skin/orca_baby
+            "baby": ("orca_baby", "models_baby")}
 RUN_FOLDER = re.compile(r"^policy-(\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2})_(.+)$")
 OLD_STYLE = re.compile(r"^(.+)-policy$")
 
@@ -88,11 +91,15 @@ def training_summary(config):
                 for name, cfg in (env.get("commands") or {}).items() if isinstance(cfg, dict)}
     # a run with an alpha curriculum (GatedActionAlpha) keeps its start alpha in env_cfg; the alpha it ended at, which
     # the policy must run with, is in the run config's deploy_action_alpha
+    action = (env.get("actions") or {}).get("joint_pos") or {}
     alpha = config.get("deploy_action_alpha")
     if alpha is None:
-        alpha = ((env.get("actions") or {}).get("joint_pos") or {}).get("alpha")
-    return dict(action_alpha=alpha, actor_obs=actor_obs,
-                history=history, commands=commands)
+        alpha = action.get("alpha")
+    summary = dict(action_alpha=alpha, actor_obs=actor_obs, history=history, commands=commands)
+    # delta actions (faive_lab DeltaJointPositionAction, steady task C): target += clip(action) * max_step
+    if action.get("max_step") is not None:
+        summary["action_max_step"] = action["max_step"]
+    return summary
 
 
 def reached_axes(summary, run):

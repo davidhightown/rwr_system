@@ -37,3 +37,10 @@ def test_training_summary_of_a_wandb_run_config():
     config["runner_cfg"]["obs_groups"]["policy"] = ["critic"]  # a teacher
     assert training_summary(config)["actor_obs"] == ["critic"] and training_summary(config)["history"] == {}
     assert training_summary({}) == {}
+
+
+def test_training_summary_has_the_step_of_delta_actions():
+    config = dict(env_cfg=dict(actions=dict(joint_pos=dict(alpha=1.0, max_step=0.15))))
+    assert training_summary(config)["action_max_step"] == 0.15
+    del config["env_cfg"]["actions"]["joint_pos"]["max_step"]
+    assert "action_max_step" not in training_summary(config)

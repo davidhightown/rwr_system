@@ -22,7 +22,9 @@ Each step:
 The joint limits, observation order and scales below must match the training task (orca_v2_repose_env_cfg.py).
 """
 
+import json
 from collections import deque
+from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
@@ -389,6 +391,16 @@ class GoalOrientations:
         return np.concatenate([self.quat, to_goal]).astype(np.float32)
 
 
+def delta_max_step_of(policy_path):
+    """training.action_max_step of the policy's .json (a policy with delta actions), else None."""
+    try:
+        info = json.loads(Path(policy_path).with_suffix(".json").read_text()).get("training") or {}
+    except (OSError, ValueError):
+        return None
+    step = info.get("action_max_step")
+    return None if step is None else float(step)
+
+
 class CubeSpinPolicy:
     """Joint positions and velocities in, joint position targets out, all in the hand driver's joint order (radians).
 
@@ -413,6 +425,9 @@ class CubeSpinPolicy:
         self.usd_to_robot_idx = [self.joint_order_usd.index(name) for name in self.joint_order]
         self.limits_usd = np.deg2rad(np.array(list(self.geometry.joint_limits_deg.values()), dtype=np.float32))
         self.action_alpha = float(action_alpha)
+        # delta actions (the steady baby task C): target = last target + clip(action) * max_step, no moving average;
+        # the policy's .json (download_policies.py / import_local_policy.py) says so with training.action_max_step
+        self.delta_max_step = delta_max_step_of(policy_path)
         self.velocity_obs_scale = float(velocity_obs_scale)
         self.goal_command = np.array([*self.geometry.goal_pos, *(float(goal_ang_vel) * np.array(AXES[axis]))],
                                      dtype=np.float32)
@@ -498,9 +513,13 @@ class CubeSpinPolicy:
             action_usd = self.policy(torch.from_numpy(obs).unsqueeze(0))[0].numpy().astype(np.float32)
         self.last_action_usd = action_usd
 
-        # as the task's EMAJointPositionToLimitsAction
-        target_usd = self.denormalize(np.clip(action_usd, -1.0, 1.0))
-        target_usd = self.action_alpha * target_usd + (1.0 - self.action_alpha) * self.last_joint_cmd_usd
+        if self.delta_max_step is not None:
+            # as the task's DeltaJointPositionAction
+            target_usd = self.last_joint_cmd_usd + np.clip(action_usd, -1.0, 1.0) * self.delta_max_step
+        else:
+            # as the task's EMAJointPositionToLimitsAction
+            target_usd = self.denormalize(np.clip(action_usd, -1.0, 1.0))
+            target_usd = self.action_alpha * target_usd + (1.0 - self.action_alpha) * self.last_joint_cmd_usd
         target_usd = np.clip(target_usd, self.limits_usd[:, 0], self.limits_usd[:, 1]).astype(np.float32)
         self.last_joint_cmd_usd = target_usd
         return target_usd[self.usd_to_robot_idx], obs, action_usd, target_usd
