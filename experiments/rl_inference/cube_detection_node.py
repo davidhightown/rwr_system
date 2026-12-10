@@ -47,10 +47,9 @@ from pose_estimation.maskrcnn_detection import maskrcnn_detection
 from rotation_utils import (
     rotation_matrix_to_quaternion,
     create_transform_matrix,
-    snap_to_cube_symmetry,
 )
 
-from cube_eval.symmetry import closest_symmetry
+from cube_eval.symmetry import relabel
 
 # Import shared camera listener
 from camera_utils import CameraListener
@@ -94,8 +93,8 @@ class CubeDetectionNode(Node):
         self.declare_parameter("ransac_confidence", 0.99)
         self.declare_parameter("min_inliers", 3)
         self.declare_parameter("use_fp16", True)  # fp16 autocast for the detector (GPU only)
-        # The cube's faces may look alike (no letters): snap each orientation to the equivalent one closest to the
-        # last. False only for the lettered cube, whose detections can be taken as they are.
+        # The cube's faces may look alike (no letters): relabel the corners to the labelling of the last orientation, so
+        # the orientation does not jump by 90 or 180 deg. False only for the lettered cube (detections taken as they are).
         self.declare_parameter("symmetric_cube", True)
 
         # Get parameter values
@@ -175,7 +174,7 @@ class CubeDetectionNode(Node):
         self.kf_initialized = False
         self.kf_last_time = None
         self.last_filtered_quat = None
-        self.last_raw_quat = None  # last detected orientation after snapping, the reference for the next one
+        self.reference = None  # symmetric_cube: the last orientation (3x3), kept while the cube is lost
 
         self.get_logger().info("Cube detection node initialized successfully")
         self.get_logger().info(f"Detection device: {self.device}")
@@ -275,15 +274,13 @@ class CubeDetectionNode(Node):
         # fp16 autocast on the GPU: roughly halves the Mask R-CNN inference time
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16, enabled=self.use_fp16):
             output = self.model.get_detections([rgb_tensor])[0]
-        if output is not None:
-            output = {k: (v.float() if torch.is_tensor(v) and v.is_floating_point() else v) for k, v in output.items()}
 
         is_failure = False
         if output is None or len(output["keypoints"]) == 0:
             self.get_logger().debug(f"[{self.listener.name}] No cube detected")
             self.consecutive_failures += 1
             is_failure = True
-        scores = output["scores"].detach().cpu()
+        scores = output["scores"].detach().float().cpu()
         if len(scores) == 0:
             is_failure = True
         else:
@@ -299,7 +296,7 @@ class CubeDetectionNode(Node):
         if is_failure:
             return
         # === Step 3: Extract Keypoints and Run Robust PnP ===
-        kpts = output["keypoints"].cpu().numpy()[0]
+        kpts = output["keypoints"].float().cpu().numpy()[0]
         pts3d = self.model_pts.astype(np.float32)
         pts2d = kpts[:, :2].astype(np.float32)
         K = self.listener.mtx.astype(np.float32)
@@ -331,6 +328,9 @@ class CubeDetectionNode(Node):
         if still_success:
             # Keep only inliers
             inl_idx = inliers.ravel()
+            if self.reference is not None:  # the corners in the labelling of the last orientation (and last_valid_pose)
+                pts3d, R_relabelled = relabel(pts3d, cv2.Rodrigues(rvec)[0], self.reference)
+                rvec = cv2.Rodrigues(R_relabelled)[0]
             inl_obj = pts3d[inl_idx]
             inl_img = pts2d[inl_idx]
             
@@ -341,11 +341,7 @@ class CubeDetectionNode(Node):
             # Initial guess: use last valid pose if available
             use_guess = False
             if self.last_valid_pose is not None:
-                # the last pose in this frame's corner labelling: on a plain cube the network may label the corners
-                # differently from the last frame, and a refinement started 90 or 180 deg away can end in a wrong pose
-                R_last = self.last_valid_pose[:3, :3] @ closest_symmetry(self.last_valid_pose[:3, :3],
-                                                                         cv2.Rodrigues(rvec)[0])
-                last_rvec, _ = cv2.Rodrigues(R_last.astype(np.float32))
+                last_rvec, _ = cv2.Rodrigues(self.last_valid_pose[:3, :3].astype(np.float32))
                 last_tvec = self.last_valid_pose[:3, 3].astype(np.float32).reshape(3, 1)
                 r_init, t_init, use_guess = last_rvec, last_tvec, True
             else:
@@ -418,13 +414,10 @@ class CubeDetectionNode(Node):
             qx, qy, qz, qw = rotation_matrix_to_quaternion(cam_T_cube[:3, :3])
             t_cam_cube = cam_T_cube[:3, 3]
 
-            # Remove symmetric flips: compare with the last raw orientation, not the filtered one, which lags behind
-            # (about 34 deg at 2 rad/s) and would leave too little margin to the 45 deg limit.
-            quat = np.array([qx, qy, qz, qw], dtype=np.float64)
-            if self.symmetric_cube and self.last_raw_quat is not None:
-                quat = snap_to_cube_symmetry(quat, self.last_raw_quat)
-            self.last_raw_quat = quat
-            qx, qy, qz, qw = quat.tolist()
+            # The raw orientation, not the filtered one, which lags behind (about 34 deg at 2 rad/s) and would leave too
+            # little margin to the 45 deg limit of the relabelling.
+            if self.symmetric_cube:
+                self.reference = cam_T_cube[:3, :3].copy()
 
             # === Optional Kalman filtering for pose ===
             if self.use_kalman:

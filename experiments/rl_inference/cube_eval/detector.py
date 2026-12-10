@@ -4,10 +4,9 @@ The same steps as cube_detection_node.py: the network finds the cube's 8 corners
 and an iterative refinement starts from the last pose. Runs on CUDA, on Apple's GPU (MPS) or on the CPU.
 
 Works with the lettered cube and with a plain one. The network may label the corners of a cube whose faces look alike
-differently from one frame to the next, which turns the pose by 90 or 180 degrees. The refinement therefore starts
-from the last pose turned into the present labelling, and with symmetric=True (default) every pose is turned into the
-equivalent orientation closest to the last one returned, so the orientation is continuous as long as the cube turns
-less than 45 degrees between two detections.
+differently from one frame to the next, which turns the pose by 90 or 180 degrees. With symmetric=True (default) the
+corners are relabelled to the labelling of the last orientation returned before the refinement, so the orientation is
+continuous as long as the cube turns less than 45 degrees between two detections.
 """
 
 import os
@@ -17,7 +16,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .symmetry import closest_equivalent, closest_symmetry
+from .symmetry import relabel
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_CKPT = HERE.parent / "pose_estimation/finetuned_models/maskrcnn-finetuned_lightning_new_adamw.ckpt"
@@ -60,31 +59,31 @@ def nms_on_cpu():
 
 
 class CubePoseEstimator:
-    def __init__(self, ckpt=DEFAULT_CKPT, cube_edge=0.045, device="auto", min_score=0.3, crop=None, symmetric=True):
+    def __init__(self, ckpt=DEFAULT_CKPT, cube_edge=0.045, device="auto", min_score=0.3, crop=None, symmetric=True,
+                 model=None):
+        """model: anything with get_detections() instead of the checkpoint's network (tests)."""
         # Apple Silicon: Mask R-CNN's nms has no MPS implementation, run it on the CPU. Before importing torch.
         os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
         import torch
-        sys.path.insert(0, str(HERE.parent))
-        from pose_estimation.maskrcnn_detection import maskrcnn_detection
-
-        if not Path(ckpt).exists():
-            raise FileNotFoundError(f"{ckpt} not found: run experiments/rl_inference/pose_estimation/download_models.sh")
         self.torch = torch
         self.device = pick_device(device)
-        if self.device.type == "mps":
-            nms_on_cpu()
-        self.model = maskrcnn_detection.load_from_checkpoint(str(ckpt), map_location="cpu").to(self.device).eval()
+        if model is None:
+            sys.path.insert(0, str(HERE.parent))
+            from pose_estimation.maskrcnn_detection import maskrcnn_detection
+
+            if not Path(ckpt).exists():
+                raise FileNotFoundError(f"{ckpt} not found: run experiments/rl_inference/pose_estimation/download_models.sh")
+            if self.device.type == "mps":
+                nms_on_cpu()
+            model = maskrcnn_detection.load_from_checkpoint(str(ckpt), map_location="cpu").to(self.device).eval()
+        self.model = model
         self.model_points = cube_corners(cube_edge)
         self.min_score = min_score
         self.crop = crop  # (x0, y0, x1, y1) in pixels: only this part of the image goes to the network
         self.last_pose = None  # (rvec, tvec) of the last good detection, the start of the refinement
         self.misses = 0
         self.symmetric = symmetric
-        self.reference = None  # 3x3 orientation last returned; kept while the cube is lost (the best guess there is)
-
-    def forget(self):
-        """Forget the last orientation: the next detection is taken in the labelling the network gives it."""
-        self.last_pose = self.reference = None
+        self.reference = None  # symmetric: the orientation last returned (3x3), kept while the cube is lost
 
     def detect(self, image_bgr, K, dist=None):
         """(R 3x3, t 3, corner pixels 8x2, score) of the cube in the camera frame, or None."""
@@ -111,11 +110,12 @@ class CubePoseEstimator:
         if not ok or inliers is None or len(inliers) < 4:
             return self._miss()
         idx = inliers.ravel()
+        points = self.model_points
+        if self.reference is not None:  # the corners in the labelling of the last orientation (and of last_pose)
+            points, R = relabel(points, cv2.Rodrigues(rvec)[0], self.reference)
+            rvec = cv2.Rodrigues(R)[0]
         guess_r, guess_t = self.last_pose if self.last_pose is not None else (rvec, tvec)
-        if self.last_pose is not None:  # the last pose in this frame's corner labelling (the same for a lettered cube)
-            R_ransac, R_last = cv2.Rodrigues(rvec)[0], cv2.Rodrigues(guess_r)[0]
-            guess_r = cv2.Rodrigues(R_last @ closest_symmetry(R_last, R_ransac))[0]
-        ok, rvec2, tvec2 = cv2.solvePnP(self.model_points[idx], corners[idx], K, dist, rvec=guess_r.copy(),
+        ok, rvec2, tvec2 = cv2.solvePnP(points[idx], corners[idx], K, dist, rvec=guess_r.copy(),
                                         tvec=guess_t.copy(), useExtrinsicGuess=True, flags=cv2.SOLVEPNP_ITERATIVE)
         if ok and np.linalg.norm(tvec2 - tvec) < 0.1:  # a refinement that ran away from RANSAC's pose is not used
             rvec, tvec = rvec2, tvec2
@@ -124,9 +124,8 @@ class CubePoseEstimator:
             return self._miss()
         self.last_pose, self.misses = (rvec.copy(), tvec.copy()), 0
         R, _ = cv2.Rodrigues(rvec)
-        if self.symmetric and self.reference is not None:
-            R = closest_equivalent(R, self.reference)
-        self.reference = R.copy()
+        if self.symmetric:
+            self.reference = R
         return R, tvec.ravel().astype(float), corners, float(scores[best])
 
     def _miss(self):

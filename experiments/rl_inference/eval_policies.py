@@ -373,7 +373,7 @@ class Evaluation:
         a = self.args
         config = dict(mock=a.mock, mock_drop_after=a.mock_drop_after, exposure_us=a.exposure_us, iso=a.iso,
                       camera_id=a.camera_id, detector_ckpt=str(a.detector), device=a.device, cube_edge=a.cube_edge,
-                      symmetric_cube=not getattr(a, "lettered_cube", False),
+                      symmetric_cube=not a.lettered_cube,
                       window=not a.no_window, camera=getattr(a, "camera", True),  # demo.py: no camera, a dashboard
                       dashboard=getattr(a, "dashboard", False), fullscreen=getattr(a, "fullscreen", False))
         self.vision_process = ctx.Process(target=vision.run, args=(config, self.status_q, self.events_q, self.vision_stop,
@@ -913,7 +913,7 @@ class Run:
         self.start_temps = temps
         self.speed = speed
         self.sign = 1.0 if speed >= 0 else -1.0
-        self.counter = TurnCounter(up=self.up)
+        self.counter = TurnCounter(up=self.up, symmetric=not self.args.lettered_cube)
         self.drop = DropMonitor(self.home, self.args.drop_dist, self.args.drop_confirm, self.args.lost_timeout)
 
     def elapsed(self):
@@ -1224,7 +1224,8 @@ def parse_args(argv=None):
                    "unpainted): space starts without a detection, no drop detection (every run lasts --duration), "
                    "and the note says the turns are to be counted from the video.")
     p.add_argument("--cube-edge", type=float, help="Edge length of the cube (m); default: --hand's (0.045 for v2).")
-    p.add_argument("--lettered-cube", action="store_true", help="The cube has letters on its faces: take each detected orientation as it is. Default: the faces may look alike, and each detection is turned into the equivalent orientation closest to the last one.")
+    p.add_argument("--lettered-cube", action="store_true", help="The cube has letters on its faces: take each "
+                   "detected orientation as it is (default: the faces may look alike, no 90/180 deg jumps).")
     p.add_argument("--exposure-us", type=int, default=5000, help="Camera exposure time; 0 = automatic (blurs a "
                    "turning cube).")
     p.add_argument("--iso", type=int, default=400, help="Camera sensitivity with a fixed exposure (100-1600).")

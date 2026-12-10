@@ -6,9 +6,9 @@ shows that the last accepted one was the wrong one, that one is taken back. Time
 longer than ``max_gap`` seconds is added to ``gap_s``; the next detection is then taken whatever the prediction says.
 
 The detector tells the faces of the lettered cube apart (on the hand, 3 of 305 detections named them differently
-from the one before), so by default an orientation is taken as it is, and the count is right as long as the cube's
-motion differs by less than 180 degrees from the prediction between two detections. For a cube whose faces look
-alike, ``symmetric=True`` compares each detection in all 24 orientations in which a cube looks the same and takes
+from the one before), so with ``symmetric=False`` an orientation is taken as it is, and the count is right as long as
+the cube's motion differs by less than 180 degrees from the prediction between two detections. For a cube whose faces
+look alike (demo.py and eval_policies.py unless the cube is lettered), ``symmetric=True`` compares each detection in all 24 orientations in which a cube looks the same and takes
 the closest; the limit is then 45 degrees, max_residual_deg must be well below that (25), and the rotation during
 a gap is not counted.
 
@@ -21,7 +21,7 @@ from collections import deque
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-CUBE_SYMMETRIES = Rotation.create_group("O")  # the 24 rotations that map a cube onto itself
+from .symmetry import CUBE_SYMMETRIES
 
 
 class TurnCounter:

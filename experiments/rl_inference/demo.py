@@ -614,11 +614,11 @@ class Hand:
 class Run:
     """What one run measures and writes."""
 
-    def __init__(self, label, axis, speed, run_dir, policy, up):
+    def __init__(self, label, axis, speed, run_dir, policy, up, symmetric):
         self.label, self.axis, self.speed, self.run_dir = label, axis, speed, run_dir
         self.goals = policy.goals
         self.sign = 1.0 if speed >= 0 else -1.0
-        self.counter = TurnCounter(up=up)
+        self.counter = TurnCounter(up=up, symmetric=symmetric)
         self.outcome = ""
         self.started = self.active = False
         self.t0 = None
@@ -1280,7 +1280,7 @@ class Demo:
         # turns about the camera's viewing axis; about the commanded axis as the camera sees it (optional/axes)
         up = axis_in_camera(self.hand_T_camera, axis) if self.kind == "axes" and self.hand_T_camera is not None \
             else (0.0, 0.0, -1.0)
-        run = Run(label, axis, speed, run_dir, policy, up)
+        run = Run(label, axis, speed, run_dir, policy, up, a.symmetric_cube)
         self.run_number = index + 1
         with hand.lock:
             hand.goal_log, hand.skipped = [], 0

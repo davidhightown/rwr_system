@@ -13,7 +13,8 @@ sys.path.insert(0, str(ROOT / "experiments/rl_inference"))
 
 from cube_eval.metrics import joint_tracking, status_names, tracking_summary  # noqa: E402
 from cube_eval.thermal import DEFAULT_RATE, TemperatureFilter, ThermalModel  # noqa: E402
-from cube_eval.turns import CUBE_SYMMETRIES, DropMonitor, RestDetector, TurnCounter, lateral_offset  # noqa: E402
+from cube_eval.symmetry import CUBE_SYMMETRIES  # noqa: E402
+from cube_eval.turns import DropMonitor, RestDetector, TurnCounter, lateral_offset  # noqa: E402
 
 UP = np.array([0.0, 0.0, -1.0])
 
