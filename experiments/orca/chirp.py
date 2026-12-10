@@ -38,13 +38,27 @@ CSV_FIELDS = ["timestamp", "commanded_position", "measured_position"]
 FAST_CSV_FIELDS = CSV_FIELDS + ["motor_velocity", "motor_current"]
 FINGERS = ["index", "middle", "ring", "pinky"]  # thumb side to little-finger side
 ROM_MARGIN_DEG = 2.0  # neighbours are never sent closer than this to their ROM limits
+# config.yaml key (read by rwr_system, not orca_core): which way a positive *_abd angle moves a finger, "pinky" or
+# "thumb". Without it the recorder assumes "pinky" and checks that against the neutral pose. The baby hand sets
+# "thumb": its URDF, and the hand since the slider check of 9 Dec 2026, move every finger towards the thumb at +abd.
+ABD_DIRECTION_KEY = "abd_positive_towards"
+ABD_DIRECTIONS = {"pinky": 1, "thumb": -1}
+
+
+def abd_direction(config):
+    """+1 when a positive abduction moves a finger towards the pinky, -1 when towards the thumb."""
+    value = config.get(ABD_DIRECTION_KEY, "pinky")
+    if value not in ABD_DIRECTIONS:
+        raise ValueError(f"{ABD_DIRECTION_KEY}: {value!r}, expected one of {sorted(ABD_DIRECTIONS)}")
+    return ABD_DIRECTIONS[value]
 
 
 def finger_layout(config, joint, center, reach, gap):
     """Abduction targets of the other fingers while ``joint`` sweeps center +/- reach.
 
-    Positive abduction points toward the pinky (config.yaml's neutral pose fans out from -14 at the index to
-    +22 at the pinky). Adjacent fingers touch when their abduction angles get too close: on the 2026-11 runs
+    The layout is worked out in pinky-ward angles (abd_direction x angle: positive moves a finger towards the
+    pinky), so it holds for both conventions of config.yaml's abd_positive_towards. Adjacent fingers touch when
+    their pinky-ward angles get too close: on the 2026-11 runs
     ring_abd stopped about 6 deg short on the middle-finger side, and middle_abd on both sides. Each neighbour is
     therefore pushed outward from neutral just enough to stay ``gap`` degrees from the next finger inward.
     Returns {joint: target} for the neighbours that move ({} for a non-abduction joint or gap 0), or None if
@@ -52,7 +66,11 @@ def finger_layout(config, joint, center, reach, gap):
     """
     if gap <= 0 or not joint.endswith("_abd") or joint.split("_")[0] not in FINGERS:
         return {}
-    roms, neutral = config["joint_roms"], config["neutral_position"]
+    sign = abd_direction(config)
+    names = [f"{finger}_abd" for finger in FINGERS]
+    roms = {name: sorted(sign * limit for limit in config["joint_roms"][name]) for name in names}
+    neutral = {name: sign * config["neutral_position"][name] for name in names}
+    center = sign * center
     tested = FINGERS.index(joint.split("_")[0])
     targets = {}
     bound = center - reach - gap
@@ -62,7 +80,7 @@ def finger_layout(config, joint, center, reach, gap):
         if target < roms[name][0] + ROM_MARGIN_DEG:
             return None
         if target != neutral[name]:
-            targets[name] = target
+            targets[name] = sign * target
         bound = target - gap
     bound = center + reach + gap
     for k in range(tested + 1, len(FINGERS)):
@@ -71,17 +89,39 @@ def finger_layout(config, joint, center, reach, gap):
         if target > roms[name][1] - ROM_MARGIN_DEG:
             return None
         if target != neutral[name]:
-            targets[name] = target
+            targets[name] = sign * target
         bound = target + gap
     return targets
 
 
 def check_abduction_convention(config):
-    """The layout assumes positive abduction toward the pinky; neutral must fan out that way."""
+    """Without abd_positive_towards in config.yaml the layout assumes positive abduction toward the pinky; neutral
+    must then fan out that way. A configured direction is used as it is (abd_direction checks its value)."""
+    if ABD_DIRECTION_KEY in config:
+        abd_direction(config)
+        return
     angles = [config["neutral_position"][f"{finger}_abd"] for finger in FINGERS]
     if any(b <= a for a, b in zip(angles, angles[1:])):
         raise ValueError(f"neutral abduction {dict(zip(FINGERS, angles))} does not increase from index to pinky; "
-                         "finger_layout's direction assumption does not hold. Use --abd-gap-deg 0.")
+                         f"finger_layout's direction assumption does not hold. Set {ABD_DIRECTION_KEY} in "
+                         "config.yaml or use --abd-gap-deg 0.")
+
+
+def apply_wrist_current(hand, config):
+    """Write config.yaml's wrist_max_current to the wrist motor, as the hand controller does (hand_controller_v2.py).
+
+    orca_core's init_joints writes one max_current to every motor; the baby hand's wrist has its own limit (its 18 mm
+    spool needs more current than the 8.2 mm finger spools). Returns {"fingers": mA, "wrist": mA}, or None when the
+    config has no wrist_max_current (every motor keeps max_current, as before).
+    """
+    wrist_ma = config.get("wrist_max_current")
+    if wrist_ma is None:
+        return None
+    wrist_ma = float(hands.clamp_current(int(wrist_ma), config, what="wrist_max_current"))
+    fingers_ma = float(hand.config.max_current)
+    wrist_motor = abs(hand.config.joint_to_motor_map["wrist"])
+    hand.set_max_current([wrist_ma if motor == wrist_motor else fingers_ma for motor in hand.config.motor_ids])
+    return {"fingers": fingers_ma, "wrist": wrist_ma}
 
 
 def use_hand_config(args, default):
@@ -213,6 +253,8 @@ def make_plan(args, config):
         "sample_count_per_joint": len(sample_times(args)),
         "servo_profile": servo_profile.describe(config),
         "max_current": config.get("max_current", "default"),
+        "wrist_max_current": config.get("wrist_max_current"),
+        "abd_positive_towards": config.get(ABD_DIRECTION_KEY, "pinky"),
     }
 
 
@@ -392,6 +434,11 @@ def run_hardware(args, plan, *, factory=None, clock=time.monotonic, sleep=time.s
         metadata["servo_profile"] = servo_profile.apply(hand, plan["config"])
         metadata["servo_gains"] = read_servo_gains(hand)
         print(f"Servo acceleration {metadata['servo_profile'][servo_profile.CONFIG_KEY]} (raw) on every motor")
+        # init_joints also writes max_current to every motor: give the wrist its own limit, as in deployment.
+        metadata["max_current_ma"] = apply_wrist_current(hand, plan["config"])
+        if metadata["max_current_ma"]:
+            print(f"Current limit {metadata['max_current_ma']['fingers']:g} mA on the fingers, "
+                  f"{metadata['max_current_ma']['wrist']:g} mA on the wrist")
         (run_dir / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
         for joint in args.joints:
             paths = joint_paths(args, run_dir, stamp, joint)

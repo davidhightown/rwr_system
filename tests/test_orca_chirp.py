@@ -689,3 +689,58 @@ def test_chirp_all_flags_the_side_a_joint_stops_short():
     assert chirp_all.short_sides(blocked, metadata) == ["stops short - (6.0 deg)"]
     free = np.column_stack([t, commanded, 0.97 * commanded])
     assert chirp_all.short_sides(free, metadata) == []
+
+
+BABY_CONFIG = chirp.DEFAULT_CONFIG.parents[2] / "orcahand_baby/right/config.yaml"
+
+
+@pytest.mark.parametrize("steps", [[], [2.0, 6.0, 12.0]])
+def test_baby_abduction_sweeps_keep_the_other_fingers_clear(steps):
+    """The baby hand's +abd moves a finger towards the thumb: the clearance holds in pinky-ward angles (-abd), and
+    every neighbour that moves moves away from the swept finger."""
+    config = yaml.safe_load(BABY_CONFIG.read_text())
+    assert chirp.abd_direction(config) == -1
+    args = chirp.make_parser().parse_args(["--config", str(BABY_CONFIG), "--joints", *ABD,
+                                           "--steps-deg", *map(str, steps)])
+    plan = chirp.make_plan(args, config)
+    reach = max([args.amplitude_deg, *steps])
+    for joint in ABD:
+        center = plan["centers_deg"][joint]
+        pose = {name: config["neutral_position"][name] for name in ABD}
+        pose.update(plan["neighbour_pose"][joint])
+        for extreme in (center - reach, center + reach):
+            pose[joint] = extreme
+            pinky_ward = [-pose[name] for name in ABD]
+            assert all(b - a >= args.abd_gap_deg - 1e-9 for a, b in zip(pinky_ward, pinky_ward[1:])), (joint, pose)
+        for name, target in plan["neighbour_pose"][joint].items():
+            lower, upper = config["joint_roms"][name]
+            assert lower + chirp.ROM_MARGIN_DEG <= target <= upper - chirp.ROM_MARGIN_DEG
+            # thumb-side neighbours move to +abd (towards the thumb), pinky-side ones to -abd
+            assert (target > config["neutral_position"][name]) == (ABD.index(name) < ABD.index(joint)), (joint, name)
+        assert plan["neighbour_pose"][joint], joint  # the baby's neutral squeezes the fingers: someone always moves
+
+
+def test_unknown_abduction_direction_is_rejected():
+    config = yaml.safe_load(BABY_CONFIG.read_text())
+    with pytest.raises(ValueError, match="abd_positive_towards"):
+        chirp.make_plan(chirp.make_parser().parse_args(["--config", str(BABY_CONFIG), "--joints", "index_abd"]),
+                        dict(config, abd_positive_towards="up"))
+
+
+def test_wrist_gets_its_own_current_limit():
+    class LimitHand:
+        def __init__(self):
+            self.config = SimpleNamespace(max_current=410, motor_ids=[1, 2, 3],
+                                          joint_to_motor_map={"wrist": 1, "index_mcp": 2, "index_pip": 3})
+            self.limits = None
+
+        def set_max_current(self, value):
+            self.limits = value
+
+    hand = LimitHand()
+    config = {"wrist_max_current": 1000, "safety_max_current_ma": 1200}
+    assert chirp.apply_wrist_current(hand, config) == {"fingers": 410.0, "wrist": 1000.0}
+    assert hand.limits == [1000.0, 410.0, 410.0]
+    assert chirp.apply_wrist_current(hand, dict(config, wrist_max_current=1500))["wrist"] == 1200.0  # safety ceiling
+    hand = LimitHand()
+    assert chirp.apply_wrist_current(hand, {}) is None and hand.limits is None  # no key: every motor keeps max_current

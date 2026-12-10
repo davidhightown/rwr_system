@@ -44,7 +44,7 @@ This assumes the motor torque is proportional to the current. That holds only ap
 - **`tensioning_v2.py`** is unchanged, so it still works for the full-size ORCA v2 hand. On the baby hand it now winds at 410 mA, because it reads the lowered `calibration_current`.
 - **`max_current`**: at first this file left it unchanged. It was later lowered to 410 mA for the fingers, with the wrist kept at 900 mA (see the table above), as agreed with the team. Policies trained or tuned at 900 mA may behave differently at 410 mA. The simulation isn't fit to either value.
 - **Scripts that use orca_core directly** (`chirp.py`, `chirp_all.py`, `motor_check.py`) don't go through the hand controller, so they don't read `wrist_max_current`.
-  - `chirp.py` and `chirp_all.py` drive every motor, the wrist included, at `max_current`, which is now 410 mA.
+  - `chirp.py` and `chirp_all.py` drive the fingers at `max_current` (410 mA). Since 10 Dec they also write `wrist_max_current` (1000 mA) to the wrist after `init_joints`, as the hand controller does; before, the wrist ran at 410 mA in the chirps.
   - `motor_check.py` uses its own `--current` (700 mA by default) on the motor it checks.
 - **`safety_max_current_ma: 1200`** is unchanged. It is the ceiling for every current a script sets, and v3's holding current is limited to it too.
 - **The full-size `orcahand_v2` config** is unchanged. It has no `spool_diameter_mm`, so v3 counts it as 18 mm and holds at 900 mA. That is orca_core's default, below the 1200 mA that v2 used.

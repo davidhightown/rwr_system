@@ -89,9 +89,16 @@ During a finger's abduction sweep, the other fingers therefore spread outward. E
 `--abd-gap-deg` (default 8°) from the next finger inward, at the extremes of the sweep. If a neighbour would leave
 its ROM, the sweep center moves toward the free side instead (for example, pinky_abd sweeps about +13°). The plan
 prints the centers and the poses (`centers_deg`, `neighbour_pose`), so check them with a dry run. On a new hand,
-check them once with a small amplitude. `--abd-gap-deg 0` restores neutral neighbours. This assumes positive
-abduction points toward the pinky, which the script checks against the neutral pose. Flexion sweeps keep the
-other fingers at neutral.
+check them once with a small amplitude. `--abd-gap-deg 0` restores neutral neighbours. Which way a positive
+abduction moves a finger comes from `abd_positive_towards` in `config.yaml`: `pinky` when the key is missing (the
+script then checks it against the neutral pose), `thumb` on the baby hand. The baby hand's URDF, and the hand since
+9 Dec, move every finger towards the thumb at +abd, and its neutral pose squeezes the fingers together; the
+pinky-ward layout would have pushed the neighbours into the swept finger (fingertips crossing by 4-11 mm in the URDF),
+the thumb-ward one keeps them at least 19 mm apart. Flexion sweeps keep the other fingers at neutral.
+
+**Currents.** orca_core writes `max_current` to every motor. When `config.yaml` sets `wrist_max_current` (the baby
+hand: 410 mA on the fingers, 1000 mA on the wrist), the recorder then writes it to the wrist, as the hand controller
+does, so the chirps run at the deployment currents. `metadata.json` records both (`max_current_ma`).
 
 After the run, the table flags `stops short -` / `stops short +`: the joint fell more than 1.5° short of
 the command on that side below 1 Hz, where the servo dynamics cost well under a degree. A shortfall on one side

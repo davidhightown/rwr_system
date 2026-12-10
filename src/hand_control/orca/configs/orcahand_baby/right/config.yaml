@@ -29,6 +29,11 @@ max_current: 410
 # so 900 mA = the ORCA's tendon force. Raised to 1000 mA on 9 Dec (after the slider check), as
 # wrist_calibration_current. Limited to safety_max_current_ma.
 wrist_max_current: 1000
+# Which way a positive *_abd angle moves a finger (read by the chirp recorder, experiments/orca/chirp.py, to spread
+# the other fingers out of an abduction sweep's way; not by orca_core). "thumb": the URDF (checked by forward
+# kinematics, 10 Dec: +10 deg moves every fingertip 7-9 mm towards the thumb), and the hand since the abd signs were
+# matched to RViz on 9 Dec. The neutral pose below therefore squeezes the fingers together rather than fanning them out.
+abd_positive_towards: thumb
 # Diameter of the finger motors' tendon spools in mm (read by rwr_system, not orca_core; the official ORCA v2: 18 mm).
 # The wrist motor has the original 18 mm spool (see wrist_calibration_current).
 # tensioning_v3.py scales its holding current with it: 900 mA x 8.2 / 18 = 410 mA.
