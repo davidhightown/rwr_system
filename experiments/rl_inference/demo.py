@@ -158,6 +158,7 @@ def settings(plan, cli):
     a.start_temp, a.countdown_s = float(c.get("start_temp_c", 38.0)), float(c.get("countdown_s", 3))
     a.start_wrist_deg = c.get("start_wrist_deg")
     a.cube_edge = float(c.get("cube_edge", 0.045))
+    a.symmetric_cube = bool(c.get("symmetric_cube", True))
     a.action_alpha = float(s.get("action_alpha", 0.2))
     a.servo_acc = None if s.get("servo_acc") is None else int(s["servo_acc"])
     current = s.get("max_current", c.get("max_current"))
@@ -795,6 +796,7 @@ class Demo:
             self.twin_image_q = ctx.Queue(maxsize=1)
         config = dict(mock=a.mock, mock_drop_after=None, exposure_us=a.exposure_us, iso=a.iso, camera_id=a.camera_id,
                       detector_ckpt=str(DEFAULT_CKPT), device=a.device, cube_edge=a.cube_edge, window=True,
+                      symmetric_cube=a.symmetric_cube,
                       camera=a.camera, dashboard=True, fullscreen=a.fullscreen)
         self.vision_process = ctx.Process(target=vision.run, args=(config, self.status_q, self.events_q,
                                                                    self.vision_stop, self.twin_image_q), daemon=True)

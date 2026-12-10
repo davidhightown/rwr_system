@@ -50,6 +50,8 @@ from rotation_utils import (
     snap_to_cube_symmetry,
 )
 
+from cube_eval.symmetry import closest_symmetry
+
 # Import shared camera listener
 from camera_utils import CameraListener
 
@@ -92,6 +94,9 @@ class CubeDetectionNode(Node):
         self.declare_parameter("ransac_confidence", 0.99)
         self.declare_parameter("min_inliers", 3)
         self.declare_parameter("use_fp16", True)  # fp16 autocast for the detector (GPU only)
+        # The cube's faces may look alike (no letters): snap each orientation to the equivalent one closest to the
+        # last. False only for the lettered cube, whose detections can be taken as they are.
+        self.declare_parameter("symmetric_cube", True)
 
         # Get parameter values
         model_path = self.get_parameter("model_path").value
@@ -103,6 +108,7 @@ class CubeDetectionNode(Node):
         self.show_windows = bool(self.get_parameter("show_windows").value)
         self.cube_frame = self.get_parameter("cube_frame_id").value
         self.use_fp16 = bool(self.get_parameter("use_fp16").value) and torch.cuda.is_available()
+        self.symmetric_cube = bool(self.get_parameter("symmetric_cube").value)
         self.use_kalman = bool(self.get_parameter("use_kalman_filter").value)
         self.kalman_q = float(self.get_parameter("kalman_process_noise").value)
         self.kalman_r = float(self.get_parameter("kalman_measurement_noise").value)
@@ -335,7 +341,11 @@ class CubeDetectionNode(Node):
             # Initial guess: use last valid pose if available
             use_guess = False
             if self.last_valid_pose is not None:
-                last_rvec, _ = cv2.Rodrigues(self.last_valid_pose[:3, :3].astype(np.float32))
+                # the last pose in this frame's corner labelling: on a plain cube the network may label the corners
+                # differently from the last frame, and a refinement started 90 or 180 deg away can end in a wrong pose
+                R_last = self.last_valid_pose[:3, :3] @ closest_symmetry(self.last_valid_pose[:3, :3],
+                                                                         cv2.Rodrigues(rvec)[0])
+                last_rvec, _ = cv2.Rodrigues(R_last.astype(np.float32))
                 last_tvec = self.last_valid_pose[:3, 3].astype(np.float32).reshape(3, 1)
                 r_init, t_init, use_guess = last_rvec, last_tvec, True
             else:
@@ -411,7 +421,7 @@ class CubeDetectionNode(Node):
             # Remove symmetric flips: compare with the last raw orientation, not the filtered one, which lags behind
             # (about 34 deg at 2 rad/s) and would leave too little margin to the 45 deg limit.
             quat = np.array([qx, qy, qz, qw], dtype=np.float64)
-            if self.last_raw_quat is not None:
+            if self.symmetric_cube and self.last_raw_quat is not None:
                 quat = snap_to_cube_symmetry(quat, self.last_raw_quat)
             self.last_raw_quat = quat
             qx, qy, qz, qw = quat.tolist()

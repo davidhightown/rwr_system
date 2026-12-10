@@ -29,6 +29,8 @@ common:
   torch_threads: 1        # threads of the policy's inference: 1 is fastest for these small networks and leaves the
                           # other cores to the camera, the detector and the hand controller
   cube_edge: 0.045
+  symmetric_cube: true    # the cube's faces may look alike (no letters): turn each detection into the equivalent
+                          # orientation closest to the last one; false only for the lettered cube
 
 # The camera setup of extero, optional and proprio with use_camera (sections inherit these unless they set their
 # own; proprio counts the turns about the camera's viewing axis and needs no calibration).

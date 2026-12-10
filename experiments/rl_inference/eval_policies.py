@@ -365,6 +365,7 @@ class Evaluation:
         a = self.args
         config = dict(mock=a.mock, mock_drop_after=a.mock_drop_after, exposure_us=a.exposure_us, iso=a.iso,
                       camera_id=a.camera_id, detector_ckpt=str(a.detector), device=a.device, cube_edge=a.cube_edge,
+                      symmetric_cube=not getattr(a, "lettered_cube", False),
                       window=not a.no_window, camera=getattr(a, "camera", True),  # demo.py: no camera, a dashboard
                       dashboard=getattr(a, "dashboard", False), fullscreen=getattr(a, "fullscreen", False))
         self.vision_process = ctx.Process(target=vision.run, args=(config, self.status_q, self.events_q, self.vision_stop,
@@ -1186,6 +1187,7 @@ def parse_args(argv=None):
                    "where it rested before (m); space overrides.")
     p.add_argument("--max-drops", type=int, default=2, help="End the run after more drops than this.")
     p.add_argument("--cube-edge", type=float, default=0.045, help="Edge length of the cube (m).")
+    p.add_argument("--lettered-cube", action="store_true", help="The cube has letters on its faces: take each detected orientation as it is. Default: the faces may look alike, and each detection is turned into the equivalent orientation closest to the last one.")
     p.add_argument("--exposure-us", type=int, default=5000, help="Camera exposure time; 0 = automatic (blurs a "
                    "turning cube).")
     p.add_argument("--iso", type=int, default=400, help="Camera sensitivity with a fixed exposure (100-1600).")
