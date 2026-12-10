@@ -19,9 +19,10 @@ python tensioning_v2.py --hand baby   # the baby hand
 ```
 The motors wind with the config's `calibration_current` and hold with its `max_current`; `--wind-current` and `--hold-current` override them for one run.
 
-**Baby hand: use `tensioning_v3.py` instead.** It skips the winding (which pulled the baby hand's motors and spools up the tower until they tilted) and only holds the motors, with a current scaled to the spools: 900 mA × `spool_diameter_mm` / 18 mm, i.e. 410 mA on the baby hand's 8.2 mm spools (the same tendon force as the official ORCA v2). `--hold-current` overrides it for one run. Changes and reasons: [orca/TENSIONING_V3_CHANGES.md](orca/TENSIONING_V3_CHANGES.md).
+**Baby hand: use `tensioning_v3.py` instead.** It skips the winding (which pulled the baby hand's motors and spools up the tower until they tilted) and only holds the motors, with a current scaled to the spools: 900 mA × `spool_diameter_mm` / 18 mm, i.e. 410 mA on the baby hand's 8.2 mm spools (the same tendon force as the official ORCA v2). `--hold-current` overrides it for one run. `--wind` adds v2's winding back in front of the hold, at `--wind-current` (default: the holding current, 410 mA; never above it), for when the tendons need to be wound taut first. Watch the tower while it winds. Changes and reasons: [orca/TENSIONING_V3_CHANGES.md](orca/TENSIONING_V3_CHANGES.md).
 ```bash
 python tensioning_v3.py --hand baby
+python tensioning_v3.py --hand baby --wind --wind-current 300   # wind both ways first (gently), then hold at 410 mA
 ```
 
 **2. Run the hand:** Pick ONE of the following, they cannot run together:

@@ -117,7 +117,7 @@ Make sure that the servo wiring is correct before you connect the power: the ser
 1. **Tension the tendons.** The motors wind the tendons taut and then hold them under current. With the 3D-printed ratchet, turn the top spool of each servo clockwise until the tendon feels firm, and no further: too much tension makes joints stall before their end stops in calibration. Press Ctrl+C when done:
    ```bash
        python src/hand_control/orca/tensioning_v2.py
-       python src/hand_control/orca/tensioning_v3.py --hand baby   # the baby hand: no winding, see the baby hand section
+       python src/hand_control/orca/tensioning_v3.py --hand baby   # the baby hand: no winding (--wind adds it), see the baby hand section
    ```
    ```
    `Motor ID N has not been fully calibrated` for all motors is normal here: this script reads the source config folder, and the calibration is in `install/`. Tensioning does not use it.
@@ -367,7 +367,7 @@ new model and config are installed: `colcon build --symlink-install --packages-s
 
 | Task | Command / file |
 |---|---|
-| Tension the tendons | `python src/hand_control/orca/tensioning_v3.py --hand baby` (no winding, holds at 410 mA; see [the changes](src/hand_control/orca/TENSIONING_V3_CHANGES.md)) |
+| Tension the tendons | `python src/hand_control/orca/tensioning_v3.py --hand baby` (no winding unless `--wind`, holds at 410 mA; see [the changes](src/hand_control/orca/TENSIONING_V3_CHANGES.md)) |
 | Check the motor map and signs | `python src/hand_control/orca/motor_check.py --hand baby` |
 | Calibrate | `ros2 launch hand_control orcahand_v2_controller_launch.yaml hand:=baby calibrate:=true calibrate_wrist:=true` |
 | Move the joints in RViz | `ros2 launch experiments orcahand_v2_joint_gui.launch.py hand:=baby` (`hand_controller:=false`: only the model, no hand needed) |

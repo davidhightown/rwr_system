@@ -53,6 +53,7 @@ This assumes the motor torque is proportional to the current. That holds only ap
 
 1. Straighten the tilted motors and spools, and check the mounts before you tension again.
 2. Run `python src/hand_control/orca/tensioning_v3.py --hand baby`. Turn each top spool clockwise with the ratchet until the tendon feels firm. Press Ctrl+C when you're done.
+   - To wind the tendons taut first, as v2 does, add `--wind` (10 Dec). The finger motors then wind both ways until they stall (up to 20 s each) before the hold. They wind at `--wind-current`, by default the holding current (410 mA, against the 800 mA that tilted the tower on 9 Dec); it can't be above the holding current. Try `--wind --wind-current 300` first and press Ctrl+C if a motor or spool starts to lift.
 3. Calibrate: `ros2 launch hand_control orcahand_v2_controller_launch.yaml hand:=baby calibrate:=true calibrate_wrist:=true`.
    - Rebuild first if `install/` doesn't symlink the config: `colcon build --symlink-install --packages-select hand_control`.
 4. If a joint stops short of its end stop (a short-travel warning, or its travel far below that of similar joints):
