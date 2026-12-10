@@ -186,6 +186,7 @@ def settings(plan, cli):
     else:  # the yaml's cube_edge is the full-size hand's; cube_edge_<hand> (e.g. cube_edge_baby) overrides the default
         from cube_spin_policy import geometry
         a.cube_edge = float(c.get(f"cube_edge_{cli.hand}", geometry(cli.hand).cube_edge))
+    a.symmetric_cube = bool(c.get("symmetric_cube", True))
     a.action_alpha = float(s.get("action_alpha", 0.2))
     a.servo_acc = None if s.get("servo_acc") is None else int(s["servo_acc"])
     current = s.get("max_current", c.get("max_current"))
@@ -891,6 +892,7 @@ class Demo:
             self.twin_image_q = ctx.Queue(maxsize=1)
         config = dict(mock=a.mock, mock_drop_after=None, exposure_us=a.exposure_us, iso=a.iso, camera_id=a.camera_id,
                       detector_ckpt=str(DEFAULT_CKPT), device=a.device, cube_edge=a.cube_edge, window=True,
+                      symmetric_cube=a.symmetric_cube,
                       camera=a.camera, dashboard=True, fullscreen=a.fullscreen)
         self.vision_process = ctx.Process(target=vision.run, args=(config, self.status_q, self.events_q,
                                                                    self.vision_stop, self.twin_image_q), daemon=True)
