@@ -1,23 +1,33 @@
 from launch import LaunchDescription
 from launch_ros.actions import Node
-from launch.actions import IncludeLaunchDescription
-from launch.substitutions import Command, PathJoinSubstitution
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 import os
 from ament_index_python.packages import get_package_share_directory
 
+# Tune the retargeter live: edit experiments/cfgs/retargeter/mano_adjustment_orcahand_<hand>.yaml or
+# retargeter_cfgs_orcahand_<hand>.yaml and save; the helper reloads them and shows the result in RViz and on the hand.
+#
+# ros2 launch experiments retargeter_config_helper.launch.py                 # ORCA v2, starts its own hand controller
+# ros2 launch experiments retargeter_config_helper.launch.py hand:=baby      # the baby hand
+# ros2 launch experiments retargeter_config_helper.launch.py hand:=baby use_saved_keypoint:=hand_open  # no glove
 
-def generate_launch_description():
 
-    hand_name = "orcahand_v2"
-    hand_chirality = "right"  # the ORCA v2 hand is right-handed only
+def launch_setup(context, *args, **kwargs):
+
+    hand = LaunchConfiguration("hand").perform(context)
+    if hand not in ("v2", "baby"):
+        raise ValueError(f"hand:={hand}: use v2 or baby")
+    hand_name = f"orcahand_{hand}"
+    hand_chirality = "right"  # the ORCA hands are right-handed only
     ## use_saved_keypoint tells the helper to use some predefined mano keypoints so that no ingress is necessary
     ## if "" is used, the helper will subscribe to the ingress topic and the rokoko node will be spawned
-    use_saved_keypoint = "" # "" "hand_open" 
+    use_saved_keypoint = LaunchConfiguration("use_saved_keypoint").perform(context)  # "" or "hand_open"
     use_gesture_runner = False
     publish_retarget_result = True
-    launch_hand_controller = True
+    launch_hand_controller = LaunchConfiguration("launch_hand_controller").perform(context).lower() == "true"
 
     xacro_path = os.path.join(get_package_share_directory("viz"),
                               "models", hand_name, f"{hand_name}.urdf.xacro")
@@ -56,6 +66,7 @@ def generate_launch_description():
         ]),
         launch_arguments={
         'launch_rviz': 'false',
+        'hand': hand,
         'hand_chirality': hand_chirality,
         'calibrate': 'false',
         'launch_hand_controller': "true" if launch_hand_controller else "false",
@@ -121,4 +132,22 @@ def generate_launch_description():
             )
         launch_description.append(gesture_runner_node)
 
-    return LaunchDescription(launch_description)
+    return launch_description
+
+
+def generate_launch_description():
+    return LaunchDescription([
+        DeclareLaunchArgument(
+            "hand", default_value="v2",
+            description="Which ORCA hand: v2 (full size) or baby (scaled down; configs/orcahand_baby).",
+        ),
+        DeclareLaunchArgument(
+            "use_saved_keypoint", default_value="",
+            description="'' to follow the Rokoko glove, or a stored pose (e.g. hand_open) to work without it.",
+        ),
+        DeclareLaunchArgument(
+            "launch_hand_controller", default_value="true",
+            description="false: only the model in RViz, no hand needed.",
+        ),
+        OpaqueFunction(function=launch_setup),
+    ])

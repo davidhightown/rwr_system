@@ -1,0 +1,30 @@
+# MANO -> URDF alignment adjustments for orcahand_baby (right hand).
+# The retargeter matches fingertip positions in metres, and the baby hand is the ORCA v2 at 0.5x (forward kinematics
+# at the zero pose: palm-to-fingertip distances 0.49-0.51x of the v2's). Started from mano_adjustment_orcahand_v2.yaml
+# with the global scale and translation halved; the rotations and the per-finger values are kept, because scaling the
+# hand keeps its angles. Tune them for your hand with retargeter_config_helper.launch.py hand:=baby, or fit them to
+# collected data with src/retargeter/retargeter_calibration.py.
+all:
+  translation : [0.0, 0.0, -0.005]
+  rotation : [0.2, 0.0, -0.1]
+  scale : [0.5, 0.35, 0.5]
+thumb:
+  translation : [0.0, 0.0, 0.0]
+  rotation : [0.0, 0.0, 0.0]
+  scale : [1.0, 1.0, 1.0]
+index:
+  translation : [0.0, 0.0, 0.0]
+  rotation : [0.0, 0.0, -0.3]
+  scale : [1.0, 1.0, 1.0]
+middle:
+  translation : [0.0, 0.0, 0.0]
+  rotation : [0.0, 0.0, -0.3]
+  scale : [1.0, 1.0, 1.0]
+ring:
+  translation : [0.0, 0.0, 0.0]
+  rotation : [0.0, 0.0, -0.3]
+  scale : [1.0, 1.0, 1.0]
+pinky:
+  translation : [0.0, 0.0, 0.0]
+  rotation : [0.0, 0.0, -0.3]
+  scale : [1.0, 1.0, 1.0]
