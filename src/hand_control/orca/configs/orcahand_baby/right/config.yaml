@@ -22,7 +22,7 @@ port: auto
 # too weak once the tendons were over-tightened (motor_check.py needed 700 mA on 23 Nov). orca_core needs it at least
 # calibration_current. Policies, demos and evaluations override it with max_current_ma / a demo yaml's max_current
 # (the fingers only when wrist_max_current is set). Also the holding current of tensioning_v2.py; tensioning_v3.py
-# computes its own (spool_diameter_mm), also 410 mA.
+# holds at tension_hold_current (1000 mA).
 max_current: 410
 # The wrist motor's goal-current limit (read by rwr_system's hand controller, not orca_core: orca_core writes
 # max_current to every motor, then the controller writes this to the wrist). The wrist has the original 18 mm spool,
@@ -36,8 +36,11 @@ wrist_max_current: 1000
 abd_positive_towards: thumb
 # Diameter of the finger motors' tendon spools in mm (read by rwr_system, not orca_core; the official ORCA v2: 18 mm).
 # The wrist motor has the original 18 mm spool (see wrist_calibration_current).
-# tensioning_v3.py scales its holding current with it: 900 mA x 8.2 / 18 = 410 mA.
+# tensioning_v3.py scales its winding current (--wind) with it: 900 mA x 8.2 / 18 = 410 mA.
 spool_diameter_mm: 8.2
+# tensioning_v3.py's holding current in mA, every motor (read by rwr_system, not orca_core). Replaces the scaled
+# 410 mA since 11 Dec: at 410 mA the motors gave way under the ratchet. Limited to safety_max_current_ma.
+tension_hold_current: 1000
 # Highest goal current any rwr_system script may set on this hand (demo/eval yaml overrides are clamped to it);
 # 1200 mA = the full-size hand's operating current; also caps calibration_current_ma:=... of the controller launch.
 safety_max_current_ma: 1200

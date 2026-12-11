@@ -34,6 +34,7 @@ This assumes the motor torque is proportional to the current. That holds only ap
 | `configs/orcahand_baby/right/config.yaml` | New key `wrist_max_current`: the wrist motor's own operating current-limit. orca_core has only one `max_current` for all motors, so rwr_system's hand controller writes this one to the wrist afterwards. It's limited to `safety_max_current_ma`. | 900 mA (as `max_current`) | **900 mA** |
 | `configs/orcahand_baby/right/config.yaml` | `wrist_max_current` and `wrist_calibration_current` raised by 100 mA after the slider check, a small step of about +11 % force. The ceiling stays at `safety_max_current_ma` 1200 mA. | 900 mA | **1000 mA** |
 | `configs/orcahand_baby/right/config.yaml` | `joint_to_motor_map`: the signs of the four finger abductions flipped. In the slider check they moved opposite to the sliders. This restores the signs from before 27 Nov. `thumb_abd` is unchanged. The abductions need a new calibration afterwards. | index −15, middle 6, ring −7, pinky 12 | **index 15, middle −6, ring 7, pinky −12** |
+| `configs/orcahand_baby/right/config.yaml`, `tensioning_v3.py` | New key `tension_hold_current` (11 Dec): v3's holding current, replacing the scaled 410 mA. At 410 mA the motors gave way under the ratchet. Applies to every motor, the wrist included (18 mm spool, which the 410 mA held too weakly anyway). The winding (`--wind`) keeps the scaled 410 mA by default. `--hold-current` still overrides it for one run. | 410 mA (scaled) | **1000 mA** |
 | `src/hand_control/orca/hand_controller_v2.py` | Reads `wrist_max_current`. After `init_joints`, which writes one `max_current` to every motor, the new `_set_max_currents` writes a list with one value per motor: the finger current (`max_current_ma` or `max_current`) on every motor and `wrist_max_current` on the wrist. A `max_current_ma` override, for example a demo yaml's `max_current`, now only changes the fingers when `wrist_max_current` is set. Without the key, nothing changes: every motor gets one value, as before. | | |
 | `src/hand_control/hand_control_node.py` | The start-up log line also shows the wrist's current. | | |
 | `experiments/cfgs/demo_baby.yaml`, `README.md` (demo `max_current`) | The comments say that `max_current` is the fingers' limit and that the wrist keeps `wrist_max_current`. | | |
@@ -53,7 +54,7 @@ This assumes the motor torque is proportional to the current. That holds only ap
 
 1. Straighten the tilted motors and spools, and check the mounts before you tension again.
 2. Run `python src/hand_control/orca/tensioning_v3.py --hand baby`. Turn each top spool clockwise with the ratchet until the tendon feels firm. Press Ctrl+C when you're done.
-   - To wind the tendons taut first, as v2 does, add `--wind` (10 Dec). The finger joints then open until the motors stall, then close (up to 20 s each way), before the hold. The winding goes by joint, not by motor: orca_core's winding turns every finger motor the same way and ignores `joint_to_motor_map`'s signs. On the full-size hand only 3 of the 16 finger joints are inverted, so its fingers open and close almost together; on the baby hand 10 of 16 are, so v2's winding closed some joints while it opened others. v3 turns each motor in its joint's direction, with orca_core's stall test, time limit and gradual release. They wind at `--wind-current`, by default the holding current (410 mA, against the 800 mA that tilted the tower on 9 Dec); it can't be above the holding current. Try `--wind --wind-current 300` first and press Ctrl+C if a motor or spool starts to lift.
+   - To wind the tendons taut first, as v2 does, add `--wind` (10 Dec). The finger joints then open until the motors stall, then close (up to 20 s each way), before the hold. The winding goes by joint, not by motor: orca_core's winding turns every finger motor the same way and ignores `joint_to_motor_map`'s signs. On the full-size hand only 3 of the 16 finger joints are inverted, so its fingers open and close almost together; on the baby hand 10 of 16 are, so v2's winding closed some joints while it opened others. v3 turns each motor in its joint's direction, with orca_core's stall test, time limit and gradual release. They wind at `--wind-current`, by default the scaled current (410 mA, against the 800 mA that tilted the tower on 9 Dec; since 11 Dec not the 1000 mA hold); it can't be above the holding current. Try `--wind --wind-current 300` first and press Ctrl+C if a motor or spool starts to lift.
 3. Calibrate: `ros2 launch hand_control orcahand_v2_controller_launch.yaml hand:=baby calibrate:=true calibrate_wrist:=true`.
    - Rebuild first if `install/` doesn't symlink the config: `colcon build --symlink-install --packages-select hand_control`.
 4. If a joint stops short of its end stop (a short-travel warning, or its travel far below that of similar joints):
@@ -74,8 +75,24 @@ Runs 1 and 2 used `calibration_current` 410 mA, and the wrist also ran at 410 mA
 
 A read-only link test after run 2 (510 pings and 300 full-hand sync reads, with the hand idle) lost no packets. The slowest reply took 28 ms, against the SDK's 50 ms timeout. So the zero-reset timeouts only happen under calibration load, and their cause is still open: power under load, the EEPROM write behind the command, or usbip under heavy traffic. Delete `calibration.yaml` before each run, so that motors that fail show up as missing instead of keeping old values.
 
+## Reference calibration of 11 Dec: spools held on both sides (the new default)
+
+On 11 Dec the spools were changed to be **held on both sides**. Before, they were held on one side only, tilted, and were pulled up the tower under load. Calibration measures **motor** travel, and the part of each turn that went into lifting the spool counted as travel, so **the travels of 9 Dec (above) were inflated and are no longer a reference**. With the new spools the motor turns less for the same joint motion, so the travels come out smaller (most clearly `thumb_cmc`: about 89° before, about 50–59° now).
+
+Tensioned with `tensioning_v3.py` holding at 1000 mA (`tension_hold_current`; at 410 mA the motors gave way under the ratchet), then calibrated four times at `calibration_current` 410 mA and `wrist_calibration_current` 1000 mA. Between the third and the fourth run, the index, middle and ring abductions were re-tensioned. No run had a zero-reset failure. The fourth run (18:13) is the reference. It is saved as [`configs/orcahand_baby/right/calibration_reference.yaml`](configs/orcahand_baby/right/calibration_reference.yaml); the controller still uses the `calibration.yaml` it writes to `install/`.
+
+| Joint | 17:53 | 17:58 | 18:08 | **18:13 (reference)** |
+|---|---|---|---|---|
+| thumb_cmc / abd / mcp / dip | 58.0 / 60.8 / 121.5 / 93.9 | 50.3 / 65.6 / 125.5 / 97.9 | 58.1 / 65.3 / 127.8 / 99.5 | **59.2 / 66.4 / 127.2 / 99.7** |
+| abd index / middle / ring / pinky | 51.5 / 45.4 / 52.3 / 49.5 | 52.4 / 51.2 / 57.0 / 49.9 | 46.2 / 44.7 / 39.6 / 50.2 | **46.4 / 46.3 / 39.1 / 50.0** |
+| mcp index / middle / ring / pinky | 131.4 / 126.0 / 125.9 / 108.7 | 136.3 / 128.9 / 129.8 / 109.5 | 139.8 / 130.9 / 131.1 / 110.9 | **138.0 / 131.1 / 131.7 / 112.2** |
+| pip index / middle / ring / pinky | 127.8 / 110.7 / 95.0 / 88.6 | 137.1 / 110.5 / 101.2 / 89.0 | 138.7 / 113.8 / 103.9 / 90.9 | **138.3 / 114.1 / 104.2 / 91.5** |
+| wrist | 104.4 | 102.9 | 96.9 | **100.6** |
+
+Motor travel in degrees. The last two runs agree within about 2° (the wrist within 4°). `ring_abd` (39°) is the lowest abduction in both, before and after its re-tensioning, so it looks like the joint's real travel with its current tendon length rather than an early stall. For a new calibration: compare each joint with the reference column; one far below it stopped short of its end stop (check its tendon first).
+
 ## Results
 
 | Date | Hold current | Calibration current | Tendons after | Motors and spools | Notes |
 |---|---|---|---|---|---|
-| | | | | | |
+| 11 Dec | 1000 mA (`tension_hold_current`) | 410 mA, wrist 1000 mA | index, middle and ring abductions re-tensioned after the third calibration | new spools, held on both sides | the reference calibration above |

@@ -1,0 +1,102 @@
+# Reference calibration of the baby hand, 11 Dec 2026, 18:13: the first one after the spools were changed to be held
+# on both sides (before, they tilted and were pulled up the tower under load, which inflated the measured travels).
+# Taken after tensioning_v3.py (holding at 1000 mA) and re-tensioning the index, middle and ring abductions, with
+# calibration_current 410 mA and wrist_calibration_current 1000 mA. All 17 joints calibrated, no zero-reset failures;
+# within about 2 deg (wrist 4 deg) of the run before it.
+#
+# orca_core does not read this file: it reads calibration.yaml in the installed config folder
+# (install/hand_control/share/hand_control/orca/configs/orcahand_baby/right/). Its main use is as the reference for
+# a new calibration: compare that run's motor_travel_measured with the values below; a joint far below its value
+# here stopped short of its end stop. Copying it there as calibration.yaml only gives a valid calibration while the
+# motors' zero positions and the tendons are unchanged since this run; after any re-tensioning, calibrate instead.
+# See TENSIONING_V3_CHANGES.md.
+joint_to_motor_ratios:
+  1: 0.0190789482527755
+  2: 0.020502607078335077
+  3: 0.018184460818821555
+  4: 0.0150899793892031
+  5: 0.014236306234900305
+  6: 0.014402419089761281
+  7: 0.012610778116197655
+  8: 0.015458418281899403
+  9: 0.017408356522068832
+  10: 0.014800449400182483
+  11: 0.01387138843867744
+  12: 0.015517069498697916
+  13: 0.01733863353729248
+  14: 0.016918232208181942
+  15: 0.014512485723900466
+  16: 0.016759819798655325
+  17: 0.012966203677597371
+motor_limits:
+  1:
+  - -5.514660835266113
+  - -3.7582528591156006
+  2:
+  - -3.215223789215088
+  - -0.8022719621658325
+  3:
+  - -5.456369876861572
+  - -3.0480198860168457
+  4:
+  - -5.460971832275391
+  - -4.302815914154053
+  5:
+  - -2.546408176422119
+  - -0.8068739175796509
+  6:
+  - -5.465573310852051
+  - -4.65716552734375
+  7:
+  - -1.4695535898208618
+  - -0.7869321703910828
+  8:
+  - -2.6215732097625732
+  - -0.8022719621658325
+  9:
+  - -5.482447147369385
+  - -3.184544086456299
+  10:
+  - -2.753495454788208
+  - -0.7961360216140747
+  11:
+  - -5.456369876861572
+  - -3.8594956398010254
+  12:
+  - -5.459437847137451
+  - -4.586602687835693
+  13:
+  - -5.456369876861572
+  - -3.167670249938965
+  14:
+  - -5.477845191955566
+  - -3.486738443374634
+  15:
+  - -1.5830681324005127
+  - -0.7731263041496277
+  16:
+  - -5.459437847137451
+  - -3.23976731300354
+  17:
+  - -5.453301906585693
+  - -4.420932769775391
+wrist_calibrated: true
+calibrated: true
+motor_travel_measured:
+  thumb_cmc: 59.15
+  thumb_abd: 66.36
+  thumb_mcp: 127.18
+  thumb_dip: 99.67
+  index_abd: 46.41
+  middle_abd: 46.32
+  ring_abd: 39.11
+  pinky_abd: 50.01
+  index_mcp: 137.99
+  middle_mcp: 131.13
+  ring_mcp: 131.66
+  pinky_mcp: 112.15
+  index_pip: 138.25
+  middle_pip: 114.08
+  ring_pip: 104.24
+  pinky_pip: 91.49
+  wrist: 100.63

@@ -367,7 +367,7 @@ new model and config are installed: `colcon build --symlink-install --packages-s
 
 | Task | Command / file |
 |---|---|
-| Tension the tendons | `python src/hand_control/orca/tensioning_v3.py --hand baby` (no winding unless `--wind`, holds at 410 mA; see [the changes](src/hand_control/orca/TENSIONING_V3_CHANGES.md)) |
+| Tension the tendons | `python src/hand_control/orca/tensioning_v3.py --hand baby` (no winding unless `--wind`, holds at 1000 mA (`tension_hold_current`); see [the changes](src/hand_control/orca/TENSIONING_V3_CHANGES.md)) |
 | Check the motor map and signs | `python src/hand_control/orca/motor_check.py --hand baby` |
 | Calibrate | `ros2 launch hand_control orcahand_v2_controller_launch.yaml hand:=baby calibrate:=true calibrate_wrist:=true` |
 | Move the joints in RViz | `ros2 launch experiments orcahand_v2_joint_gui.launch.py hand:=baby` (`hand_controller:=false`: only the model, no hand needed) |

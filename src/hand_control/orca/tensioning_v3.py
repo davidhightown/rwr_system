@@ -17,12 +17,15 @@ What is different from tensioning_v2.py (see TENSIONING_V3_CHANGES.md):
 - The holding current is scaled to the hand's spool size, so a tendon is held with the same force as on the
   official ORCA v2 hand: hold = 900 mA (orca_core's Feetech default) x spool_diameter_mm / 18 mm.
   The baby hand's 8.2 mm spools give 410 mA (v2 held the baby hand at 900 mA, about 2.2x that force).
+  A config can set the holding current itself (tension_hold_current, in mA), which replaces the scaled value: the
+  baby hand holds at 1000 mA since 11 Dec, because at 410 mA the motors gave way under the ratchet. The winding
+  (--wind) stays at the scaled current by default.
 
-    python tensioning_v3.py --hand baby                    # the baby hand: holds at 410 mA
+    python tensioning_v3.py --hand baby                    # the baby hand: holds at 1000 mA (tension_hold_current)
     python tensioning_v3.py                                # the full-size ORCA v2 hand: holds at 900 mA
     python tensioning_v3.py --hand baby --hold-current 300 # another holding current for one run
-    python tensioning_v3.py --hand baby --wind             # wind open, then closed, then hold, at 410 mA
-    python tensioning_v3.py --hand baby --wind --wind-current 300   # gentler winding, holding at 410 mA
+    python tensioning_v3.py --hand baby --wind             # wind open, then closed, at 410 mA; then hold at 1000 mA
+    python tensioning_v3.py --hand baby --wind --wind-current 300   # gentler winding, holding at 1000 mA
 """
 import argparse
 import dataclasses
@@ -45,6 +48,8 @@ REFERENCE_SPOOL_DIAMETER_MM = 18.0
 REFERENCE_HOLD_CURRENT_MA = 900
 # config.yaml key (read by rwr_system, not orca_core): the diameter of the hand's tendon spools in mm
 SPOOL_KEY = "spool_diameter_mm"
+# config.yaml key (read by rwr_system, not orca_core): the holding current in mA, instead of the scaled one
+HOLD_KEY = "tension_hold_current"
 # The winding, as in orca_core's run_tension (maintenance/tensioning.py): steps of 0.1 rad of motor every 0.1 s, until
 # no finger motor moved more than 0.01 rad for 1 s (all stalled), at most 20 s per direction; then the current is
 # released over 1 s in 20 steps before the hold.
@@ -158,15 +163,16 @@ if __name__ == "__main__":
                              "folder in configs/, e.g. configs/orcahand_v2). Takes precedence over --hand.")
     parser.add_argument("--left_hand", action="store_true", help="Use the left hand configuration (default is right hand).")
     parser.add_argument("--hold-current", type=positive_ma,
-                        help=f"Holding current in mA (default: {REFERENCE_HOLD_CURRENT_MA} mA x the config's "
-                             f"{SPOOL_KEY} / {REFERENCE_SPOOL_DIAMETER_MM:g} mm).")
+                        help=f"Holding current in mA (default: the config's {HOLD_KEY}, else "
+                             f"{REFERENCE_HOLD_CURRENT_MA} mA x the config's {SPOOL_KEY} / "
+                             f"{REFERENCE_SPOOL_DIAMETER_MM:g} mm).")
     parser.add_argument("--wind", action="store_true",
                         help="Before holding, wind every finger joint open until the motors stall, then closed, "
                              "like tensioning_v2.py but in each joint's direction (joint_to_motor_map's signs). "
                              "The wrist does not wind.")
     parser.add_argument("--wind-current", type=positive_ma,
-                        help="Winding current in mA, with --wind (default: the holding current). Must not be above "
-                             "the holding current.")
+                        help="Winding current in mA, with --wind (default: the scaled current, at most the holding "
+                             "current). Must not be above the holding current.")
     args = parser.parse_args()
     if args.wind_current and not args.wind:
         parser.error("--wind-current needs --wind")
@@ -176,9 +182,11 @@ if __name__ == "__main__":
     config_yaml = yaml.safe_load(config_path.read_text())
 
     spool_mm = float(config_yaml.get(SPOOL_KEY, REFERENCE_SPOOL_DIAMETER_MM))
-    hold_ma = args.hold_current or scaled_current(REFERENCE_HOLD_CURRENT_MA, spool_mm)
+    scaled_ma = scaled_current(REFERENCE_HOLD_CURRENT_MA, spool_mm)
+    hold_ma = args.hold_current or config_yaml.get(HOLD_KEY) or scaled_ma
     hold_ma = int(hands.clamp_current(hold_ma, config_yaml, what="hold current"))
-    wind_ma = args.wind_current or hold_ma
+    # A higher hold (tension_hold_current) does not raise the winding: winding at 800 mA tilted the baby hand's spools.
+    wind_ma = args.wind_current or min(scaled_ma, hold_ma)
     if wind_ma > hold_ma:
         parser.error(f"winding current {wind_ma} mA is above the holding current {hold_ma} mA; orca_core needs "
                      f"max_current >= calibration_current (raise --hold-current or lower --wind-current)")
